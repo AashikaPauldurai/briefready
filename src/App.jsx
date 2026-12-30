@@ -13,9 +13,13 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState("");
+  const [answers, setAnswers] = useState({});
+  const [followUp, setFollowUp] = useState("");
+  const [approved, setApproved] = useState("");
+  const [version, setVersion] = useState(0);
 
   async function analyse() {
-    setLoading(true); setError(""); setBrief(null); setCopied("");
+    setLoading(true); setError(""); setBrief(null); setCopied(""); setAnswers({}); setApproved(""); setVersion(0); setFollowUp("");
     try {
       const r = await fetch("/api/analyse", {
         method: "POST",
@@ -31,10 +35,54 @@ export default function App() {
   }
 
   const setItem = (field, change) => {
-    setCopied("");
+    setCopied(""); setApproved("");
     setBrief((b) => ({ ...b, items: b.items.map((i) => (i.field === field ? { ...i, ...change } : i)) }));
   };
-  const setList = (deliverables) => { setCopied(""); setBrief((b) => ({ ...b, deliverables })); };
+  const setList = (deliverables) => { setCopied(""); setApproved(""); setBrief((b) => ({ ...b, deliverables })); };
+
+  function saveAnswer(field) {
+    const a = (answers[field] || "").trim();
+    if (!a) return;
+    setItem(field, { value: a, status: "Confirmed", quote: null, answer: a });
+    setAnswers({ ...answers, [field]: "" });
+  }
+
+  async function addFollowUp() {
+    setLoading(true); setError("");
+    try {
+      const r = await fetch("/api/analyse", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: followUp, hourly_rate: Number(rate) }),
+      });
+      if (!r.ok) throw new Error();
+      const next = await r.json();
+      const plain = (v) => (v || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      setBrief((b) => ({
+        ...b,
+        deliverables: [...new Set([...b.deliverables, ...next.deliverables])],
+        items: b.items.map((old) => {
+          const now = next.items.find((i) => i.field === old.field);
+          if (!now || now.status === "Missing" || !now.quote) return old;
+          if (["budget", "deadline"].includes(old.field) && old.value && plain(old.value) !== plain(now.value)) {
+            return { ...old, status: "Conflicting", value: `${old.value} or ${now.value}`,
+              question: `You mentioned both ${old.value} and ${now.value} for the ${name(old.field)}. Which is correct?` };
+          }
+          return old.status === "Confirmed" ? old : { ...now, quote: null, later: now.quote };
+        }),
+      }));
+      setFollowUp(""); setApproved(""); setCopied("");
+    } catch {
+      setError("Could not read the follow-up. Please try again.");
+    }
+    setLoading(false);
+  }
+
+  function approve() {
+    setVersion(version + 1);
+    setApproved(`Version ${version + 1} marked approved on ${new Date().toLocaleString("en-IN")}`);
+    setCopied("");
+  }
 
   const open = brief ? brief.items.filter((i) => i.status !== "Confirmed").sort((a, b) => score(b) - score(a)) : [];
   const maxRisk = open.reduce((s, i) => s + i.cost, 0);
@@ -45,6 +93,7 @@ export default function App() {
     const list = (st) => brief.items.filter((i) => st.includes(i.status))
       .map((i) => `- ${name(i.field)}: ${i.value || "not decided"}`).join("\n") || "- none";
     const text = `PROJECT BRIEF
+${approved || "Draft, not approved"}
 
 Original request: "${brief.original}"
 
@@ -99,7 +148,7 @@ ${open.map((i, n) => `${n + 1}. ${question(i)}`).join("\n")}`;
             <select aria-label="Status" value={i.status} onChange={(e) => setItem(i.field, { status: e.target.value })}>
               {STATUSES.map((s) => <option key={s}>{s}</option>)}
             </select>
-            <small>{i.quote ? `From the message: “${i.quote}”` : "Not found in the message"}</small>
+            <small>{i.answer ? `Client’s answer: “${i.answer}”` : i.later ? `From a follow-up: “${i.later}”` : i.quote ? `From the message: “${i.quote}”` : "Not found in the message"}</small>
           </div>
         ))}
       </section>
@@ -135,6 +184,10 @@ ${open.map((i, n) => `${n + 1}. ${question(i)}`).join("\n")}`;
                 <p><b>₹{expected.toLocaleString("en-IN")}</b>expected loss (estimate)</p>
               </div>
             </div>
+            {brief.support_checked === false && <p className="error">The second AI check did not run. Please review confirmed items yourself.</p>}
+            <h2>Client sent another message?</h2>
+            <textarea rows="2" aria-label="Follow-up message" placeholder="Paste it to check for changes in budget or deadline" value={followUp} onChange={(e) => setFollowUp(e.target.value)} />
+            <button onClick={addFollowUp} disabled={loading || followUp.trim().length < 5}>Check follow-up</button>
             <div className="columns">
               <div>
                 {group("Confirmed", ["Confirmed"])}
@@ -158,11 +211,18 @@ ${open.map((i, n) => `${n + 1}. ${question(i)}`).join("\n")}`;
                   {open.map((i) => (
                     <li key={i.field}>
                       <textarea rows="3" aria-label={`Question about ${name(i.field)}`} value={question(i)} onChange={(e) => setItem(i.field, { question: e.target.value })} />
+                      {(i.options || []).map((o) => <button key={o} onClick={() => setAnswers({ ...answers, [i.field]: o })}>{o}</button>)}
+                      <div className="row">
+                        <input aria-label={`Answer for ${name(i.field)}`} placeholder="Client’s answer" value={answers[i.field] || ""} onChange={(e) => setAnswers({ ...answers, [i.field]: e.target.value })} />
+                        <button onClick={() => saveAnswer(i.field)}>Save answer</button>
+                      </div>
                       <small>{name(i.field)}, up to ₹{i.cost.toLocaleString("en-IN")} at risk</small>
                     </li>
                   ))}
                 </ol>
                 <button className="primary" onClick={copy}>Copy brief</button> <span role="status">{copied}</span>
+                <button onClick={approve}>Mark approved</button>
+                {approved && <p role="status">{approved}</p>}
               </aside>
             </div>
           </>

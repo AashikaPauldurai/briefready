@@ -48,3 +48,5 @@ aside ol { padding-left:20px; }
 aside li { margin-bottom:14px; }
 .error { color:var(--red); font-weight:600; }
 @media (max-width:760px) { .columns { grid-template-columns:1fr; gap:0; } .item { grid-template-columns:1fr auto; } .item input, .item small { grid-column:1 / -1; grid-row:auto; } header span { display:none; } }
+aside button { margin:6px 6px 0 0; }
+aside .row input { color:var(--ink); }
