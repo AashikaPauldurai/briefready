@@ -66,62 +66,108 @@ ${open.map((i, n) => `${n + 1}. ${question(i)}`).join("\n")}`;
     catch { setCopied("Copy failed. Please allow clipboard access."); }
   }
 
-  const group = (title, statuses) => (
-    <section>
-      <h2>{title}</h2>
-      {brief.items.filter((i) => statuses.includes(i.status)).map((i) => (
-        <div className="card" key={i.field}>
-          <b>{name(i.field)}</b>
-          <select value={i.status} onChange={(e) => setItem(i.field, { status: e.target.value })}>
-            {STATUSES.map((s) => <option key={s}>{s}</option>)}
-          </select>
-          <input value={i.value || ""} placeholder="Not decided"
-            onChange={(e) => setItem(i.field, { value: e.target.value })} />
-          <small>{i.quote ? `Source: "${i.quote}"` : "No source in the message"}</small>
-        </div>
-      ))}
-    </section>
-  );
+  const tone = (s) => s.toLowerCase();
+
+  // Highlights each source quote inside the client's message
+  function marked() {
+    const text = brief.original;
+    const hits = brief.items.filter((i) => i.quote)
+      .map((i) => ({ start: text.indexOf(i.quote), end: text.indexOf(i.quote) + i.quote.length, item: i }))
+      .filter((h) => h.start >= 0);
+    const cuts = [...new Set([0, text.length, ...hits.flatMap((h) => [h.start, h.end])])].sort((a, b) => a - b);
+    return cuts.slice(0, -1).map((from, n) => {
+      const over = hits.filter((h) => h.start <= from && h.end >= cuts[n + 1])
+        .sort((a, b) => (a.end - a.start) - (b.end - b.start));
+      const part = text.slice(from, cuts[n + 1]);
+      return over.length
+        ? <mark key={n} className={tone(over[0].item.status)} title={over.map((h) => `${name(h.item.field)}: ${h.item.status}`).join(", ")}>{part}</mark>
+        : part;
+    });
+  }
+
+  const group = (title, statuses) => {
+    const rows = brief.items.filter((i) => statuses.includes(i.status));
+    return (
+      <section>
+        <h2>{title} <span className="count">{rows.length}</span></h2>
+        {rows.length === 0 && <p className="hint">Nothing here.</p>}
+        {rows.map((i) => (
+          <div className={`item ${tone(i.status)}`} key={i.field}>
+            <b>{name(i.field)}</b>
+            <input aria-label={name(i.field)} value={i.value || ""} placeholder="Not decided"
+              onChange={(e) => setItem(i.field, { value: e.target.value })} />
+            <select aria-label="Status" value={i.status} onChange={(e) => setItem(i.field, { status: e.target.value })}>
+              {STATUSES.map((s) => <option key={s}>{s}</option>)}
+            </select>
+            <small>{i.quote ? `From the message: “${i.quote}”` : "Not found in the message"}</small>
+          </div>
+        ))}
+      </section>
+    );
+  };
 
   return (
-    <main>
-      <h1>BriefReady</h1>
-      <p>Paste a website request to see what is confirmed and what to ask first.</p>
-      <textarea rows="5" value={message} placeholder="Paste the client's message"
-        onChange={(e) => setMessage(e.target.value)} />
-      <label>Hourly rate (₹) <input type="number" value={rate} onChange={(e) => setRate(e.target.value)} /></label>
-      <button onClick={() => setMessage(SAMPLE)}>Try sample</button>
-      <button onClick={analyse} disabled={loading}>{loading ? "Analysing…" : "Analyse"}</button>
-      {error && <p className="error">{error}</p>}
+    <>
+      <header><div className="wrap"><strong>BriefReady</strong><span>Ask before you build</span></div></header>
+      <main className="wrap">
+        <div className="intro">
+          <h1>What did your client actually say?</h1>
+          <p>Paste a website request. See what is settled, what is a guess, and which question to ask first.</p>
+        </div>
+        <div className="composer">
+          <textarea rows="4" aria-label="Client message" value={message} placeholder="Paste the client’s message here"
+            onChange={(e) => setMessage(e.target.value)} />
+          <div className="bar">
+            <label>Hourly rate ₹<input type="number" value={rate} onChange={(e) => setRate(e.target.value)} /></label>
+            <button onClick={() => setMessage(SAMPLE)}>Try sample</button>
+            <button className="primary" onClick={analyse} disabled={loading || message.trim().length < 5}>{loading ? "Reading the message…" : "Analyse message"}</button>
+          </div>
+        </div>
+        {error && <p className="error" role="alert">{error}</p>}
 
-      {brief && (
-        <>
-          <blockquote>{brief.original}</blockquote>
-          <p><b>Maximum at risk:</b> ₹{maxRisk} · <b>Expected loss:</b> ₹{expected} (estimates)</p>
-          {group("Confirmed", ["Confirmed"])}
-          {group("Unclear", ["Ambiguous", "Conflicting"])}
-          {group("Missing", ["Missing"])}
-
-          <h2>Deliverables checklist</h2>
-          {brief.deliverables.map((d, n) => (
-            <div className="row" key={n}>
-              <input type="checkbox" />
-              <input value={d} onChange={(e) => setList(brief.deliverables.map((x, k) => (k === n ? e.target.value : x)))} />
-              <button onClick={() => setList(brief.deliverables.filter((_, k) => k !== n))}>Remove</button>
+        {brief && (
+          <>
+            <div className="proof">
+              <blockquote>{marked()}</blockquote>
+              <p className="hint">Green is confirmed, amber is unclear. Hover a highlight to see what it supports.</p>
+              <div className="risk">
+                <p><b>₹{maxRisk.toLocaleString("en-IN")}</b>at risk if every guess is wrong</p>
+                <p><b>₹{expected.toLocaleString("en-IN")}</b>expected loss (estimate)</p>
+              </div>
             </div>
-          ))}
-          <button onClick={() => setList([...brief.deliverables, ""])}>Add item</button>
-
-          <h2>Questions to ask (costliest first)</h2>
-          {open.map((i) => (
-            <div className="card" key={i.field}>
-              <textarea rows="2" value={question(i)} onChange={(e) => setItem(i.field, { question: e.target.value })} />
-              <small>{name(i.field)} · score {score(i)}</small>
+            <div className="columns">
+              <div>
+                {group("Confirmed", ["Confirmed"])}
+                {group("Unclear", ["Ambiguous", "Conflicting"])}
+                {group("Missing", ["Missing"])}
+                <section>
+                  <h2>Deliverables</h2>
+                  {brief.deliverables.map((d, n) => (
+                    <div className="row" key={n}>
+                      <input type="checkbox" aria-label="Done" />
+                      <input aria-label="Deliverable" value={d} onChange={(e) => setList(brief.deliverables.map((x, k) => (k === n ? e.target.value : x)))} />
+                      <button onClick={() => setList(brief.deliverables.filter((_, k) => k !== n))}>Remove</button>
+                    </div>
+                  ))}
+                  <button onClick={() => setList([...brief.deliverables, ""])}>Add item</button>
+                </section>
+              </div>
+              <aside>
+                <h2>Ask these first</h2>
+                <ol>
+                  {open.map((i) => (
+                    <li key={i.field}>
+                      <textarea rows="3" aria-label={`Question about ${name(i.field)}`} value={question(i)} onChange={(e) => setItem(i.field, { question: e.target.value })} />
+                      <small>{name(i.field)}, up to ₹{i.cost.toLocaleString("en-IN")} at risk</small>
+                    </li>
+                  ))}
+                </ol>
+                <button className="primary" onClick={copy}>Copy brief</button> <span role="status">{copied}</span>
+              </aside>
             </div>
-          ))}
-          <button onClick={copy}>Copy brief</button> <span>{copied}</span>
-        </>
-      )}
-    </main>
+          </>
+        )}
+      </main>
+    </>
   );
 }

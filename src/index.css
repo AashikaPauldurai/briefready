@@ -1,9 +1,50 @@
-body { font-family: system-ui, sans-serif; background: #fff; color: #222; margin: 0; }
-main { max-width: 720px; margin: auto; padding: 16px; }
-textarea, .card input, .row input:not([type="checkbox"]) { width: 100%; box-sizing: border-box; padding: 8px; font: inherit; }
-button, select { margin: 6px 6px 6px 0; padding: 8px 12px; }
-.card { border: 1px solid #ddd; border-radius: 8px; padding: 12px; margin-bottom: 8px; }
-.card select { float: right; margin: 0 0 6px; }
-.card small { display: block; color: #666; }
-.row { display: flex; gap: 8px; align-items: center; }
-.error { color: #b00020; }
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;600&display=swap");
+:root { --ink:#14213d; --bg:#eef1f6; --line:#d5dbe7; --blue:#2b4eff; --green:#1b7f5a; --amber:#a86400; --red:#c2334d; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 "Instrument Sans", system-ui, sans-serif; }
+h1, h2, header strong, blockquote, .risk b { font-family:"Bricolage Grotesque", system-ui, sans-serif; }
+.wrap { max-width:1080px; margin:auto; padding:0 20px; }
+header { background:var(--ink); color:#fff; padding:14px 0; }
+header .wrap { display:flex; justify-content:space-between; align-items:center; }
+header strong { font-size:22px; }
+h1 { font-size:clamp(30px,5vw,52px); line-height:1.05; margin:40px 0 8px; }
+h2 { font-size:21px; margin:28px 0 10px; }
+.composer { background:#fff; border:2px solid var(--ink); border-radius:14px; box-shadow:6px 6px 0 var(--ink); margin-top:20px; }
+.composer textarea { border:0; border-radius:14px 14px 0 0; padding:18px; font-size:18px; }
+.bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:12px; border-top:1px solid var(--line); }
+.bar label { margin-right:auto; }
+.bar input { width:100px; margin-left:6px; }
+input, textarea, select { font:inherit; color:inherit; background:#fff; border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+textarea { width:100%; resize:vertical; }
+button { font:600 15px "Instrument Sans", system-ui, sans-serif; color:var(--ink); background:#fff; border:1px solid var(--ink); border-radius:8px; padding:9px 16px; cursor:pointer; }
+button.primary { background:var(--blue); border-color:var(--blue); color:#fff; }
+button:disabled { opacity:.5; cursor:default; }
+:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+.proof { background:#fff; border-radius:14px; padding:24px; margin-top:36px; }
+blockquote { margin:0; font-size:clamp(22px,3vw,32px); line-height:1.6; white-space:pre-wrap; }
+mark { color:inherit; background:#ffe3a3; border-bottom:3px solid var(--amber); }
+mark.confirmed { background:#c4efdc; border-color:var(--green); }
+mark.missing { background:#ffd5dc; border-color:var(--red); }
+.hint, small { color:#5a6680; font-size:14px; }
+.risk { display:flex; flex-wrap:wrap; gap:40px; border-top:1px dashed var(--line); margin-top:16px; }
+.risk p { margin:14px 0 0; }
+.risk b { display:block; font-size:34px; color:var(--red); }
+.columns { display:grid; grid-template-columns:3fr 2fr; gap:28px; align-items:start; padding-bottom:48px; }
+.count { font-size:15px; color:#5a6680; }
+.item { display:grid; grid-template-columns:120px 1fr auto; gap:6px 10px; align-items:center; background:#fff; border-left:6px solid var(--amber); border-radius:4px 10px 10px 4px; padding:12px; margin-bottom:8px; }
+.item.confirmed { border-color:var(--green); }
+.item.missing { border-color:var(--red); }
+.item b, small { text-transform:none; }
+.item b::first-letter, small::first-letter { text-transform:uppercase; }
+.item b { display:block; }
+.item input { width:100%; min-width:0; }
+.item small { grid-column:2 / -1; }
+.row { display:flex; gap:8px; margin-bottom:8px; }
+.row input:not([type="checkbox"]) { flex:1; min-width:0; }
+aside { background:var(--ink); color:#fff; border-radius:14px; padding:4px 20px 20px; margin-top:28px; }
+aside textarea { color:var(--ink); }
+aside small { color:#b9c4e0; display:block; }
+aside ol { padding-left:20px; }
+aside li { margin-bottom:14px; }
+.error { color:var(--red); font-weight:600; }
+@media (max-width:760px) { .columns { grid-template-columns:1fr; gap:0; } .item { grid-template-columns:1fr auto; } .item input, .item small { grid-column:1 / -1; grid-row:auto; } header span { display:none; } }
