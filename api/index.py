@@ -11,6 +11,8 @@ HOURS = {"website_type": 16, "booking": 24, "pages": 8, "design_style": 3,
          "deadline": 8, "budget": 8, "content_provider": 4}
 CHANCE = {"Ambiguous": 0.5, "Missing": 0.6, "Conflicting": 0.7}
 ASK_COST = 200
+CLEAR_BOOKING = ["payment", "pay online", "whatsapp", "enquiry", "inquiry"]
+VAGUE_STYLE = ["nice", "good", "modern"]
 
 PROMPT = """You analyse a client's website request. Never invent facts.
 Return JSON: {"items": [{"field": str, "value": str or null,
@@ -78,18 +80,27 @@ def analyse(req: Request):
     for item in brief.items:
         row = item.model_dump()
         row["options"] = row["options"] or []
+        row["cost"] = HOURS.get(row["field"], 4) * req.hourly_rate
+
+        # Code checks on the model's labels
         if row["quote"] and row["quote"] not in req.message:
             row["quote"] = None
-        if row["status"] == "Confirmed" and not row["quote"]:
-            row["status"] = "Ambiguous"
+        quote = (row["quote"] or "").lower()
+        if row["status"] == "Confirmed":
+            if not quote:
+                row["status"] = "Ambiguous"
+            elif row["field"] == "booking" and not any(w in quote for w in CLEAR_BOOKING):
+                row["status"] = "Ambiguous"
+            elif row["field"] == "design_style" and any(w in quote for w in VAGUE_STYLE):
+                row["status"] = "Ambiguous"
+
         row["score"] = 0
         if row["status"] != "Confirmed":
             p = CHANCE.get(row["status"], 0.5)
-            cost = HOURS.get(row["field"], 4) * req.hourly_rate
-            row["score"] = round(p * cost - ASK_COST)
+            row["score"] = round(p * row["cost"] - ASK_COST)
             row["question"] = row["question"] or f"Can you clarify: {row['field']}?"
-            max_risk += cost
-            expected += round(p * cost)
+            max_risk += row["cost"]
+            expected += round(p * row["cost"])
         items.append(row)
 
     items.sort(key=lambda x: x["score"], reverse=True)
