@@ -2,9 +2,17 @@ import { useState } from "react";
 
 const SAMPLE = "Need a nice hotel website with booking.";
 const CHANCE = { Ambiguous: 0.5, Missing: 0.6, Conflicting: 0.7 };
+const EXAMPLE = {
+  original: SAMPLE, deliverables: ["Hotel website", "Booking feature"],
+  items: [
+    { field: "website_type", value: "hotel website", status: "Confirmed", quote: SAMPLE, cost: 8000, options: [] },
+    { field: "booking", value: "", status: "Ambiguous", quote: SAMPLE, cost: 12000, question: "What do you mean by booking?", options: ["Enquiry form", "WhatsApp", "Online payment"] },
+    { field: "pages", value: "", status: "Missing", quote: null, cost: 4000, question: "Which pages do you need?", options: [] },
+    { field: "design_style", value: "nice", status: "Ambiguous", quote: SAMPLE, cost: 1500, question: "Can you share a website whose style you like?", options: [] },
+  ],
+};
 const STATUSES = ["Confirmed", "Ambiguous", "Conflicting", "Missing"];
 const name = (f) => f.replaceAll("_", " ");
-const score = (i) => Math.round((CHANCE[i.status] || 0) * i.cost - 200);
 
 export default function App() {
   const [message, setMessage] = useState("");
@@ -18,6 +26,15 @@ export default function App() {
   const [approved, setApproved] = useState("");
   const [version, setVersion] = useState(0);
 
+  const [chance, setChance] = useState(CHANCE);
+  const score = (i) => Math.round((chance[i.status] || 0) * i.cost - 200);
+
+  function showExample() {
+    setError(""); setCopied(""); setAnswers({}); setApproved(""); setVersion(0); setFollowUp("");
+    setMessage(SAMPLE);
+    setBrief({ ...EXAMPLE, rate: 500, saved: true });
+  }
+
   async function analyse() {
     setLoading(true); setError(""); setBrief(null); setCopied(""); setAnswers({}); setApproved(""); setVersion(0); setFollowUp("");
     try {
@@ -27,7 +44,7 @@ export default function App() {
         body: JSON.stringify({ message, hourly_rate: Number(rate) }),
       });
       if (!r.ok) throw new Error();
-      setBrief(await r.json());
+      setBrief({ ...(await r.json()), rate: Number(rate) });
     } catch {
       setError("Could not analyse. Use at least 5 characters and a rate above 0, then try again.");
     }
@@ -60,7 +77,8 @@ export default function App() {
       const plain = (v) => (v || "").toLowerCase().replace(/[^a-z0-9]/g, "");
       setBrief((b) => ({
         ...b,
-        deliverables: [...new Set([...b.deliverables, ...next.deliverables])],
+        deliverables: [...b.deliverables, ...next.deliverables.filter((d) =>
+          !b.deliverables.some((x) => x.toLowerCase().includes(d.toLowerCase())))],
         items: b.items.map((old) => {
           const now = next.items.find((i) => i.field === old.field);
           if (!now || now.status === "Missing" || !now.quote) return old;
@@ -86,13 +104,14 @@ export default function App() {
 
   const open = brief ? brief.items.filter((i) => i.status !== "Confirmed").sort((a, b) => score(b) - score(a)) : [];
   const maxRisk = open.reduce((s, i) => s + i.cost, 0);
-  const expected = open.reduce((s, i) => s + Math.round(CHANCE[i.status] * i.cost), 0);
+  const expected = open.reduce((s, i) => s + Math.round(chance[i.status] * i.cost), 0);
   const question = (i) => i.question ?? `Can you clarify the ${name(i.field)}?`;
 
-  async function copy() {
+  function briefText() {
     const list = (st) => brief.items.filter((i) => st.includes(i.status))
       .map((i) => `- ${name(i.field)}: ${i.value || "not decided"}`).join("\n") || "- none";
-    const text = `PROJECT BRIEF
+    return `PROJECT BRIEF
+${brief.saved ? "SAVED EXAMPLE, not a live AI result" : ""}
 ${approved || "Draft, not approved"}
 
 Original request: "${brief.original}"
@@ -111,7 +130,10 @@ ${brief.deliverables.map((d) => `[ ] ${d}`).join("\n")}
 
 QUESTIONS FOR THE CLIENT
 ${open.map((i, n) => `${n + 1}. ${question(i)}`).join("\n")}`;
-    try { await navigator.clipboard.writeText(text); setCopied("Copied!"); }
+  }
+
+  async function copy() {
+    try { await navigator.clipboard.writeText(briefText()); setCopied("Copied!"); }
     catch { setCopied("Copy failed. Please allow clipboard access."); }
   }
 
@@ -169,19 +191,29 @@ ${open.map((i, n) => `${n + 1}. ${question(i)}`).join("\n")}`;
           <div className="bar">
             <label>Hourly rate ₹<input type="number" value={rate} onChange={(e) => setRate(e.target.value)} /></label>
             <button onClick={() => setMessage(SAMPLE)}>Try sample</button>
+            <button onClick={showExample} disabled={loading}>Saved example</button>
             <button className="primary" onClick={analyse} disabled={loading || message.trim().length < 5}>{loading ? "Reading the message…" : "Analyse message"}</button>
           </div>
         </div>
+        <p className="hint">Your message is sent to an AI service (Google Gemini). Phone numbers and email IDs are masked first. Remove other private details, and paste only messages you are allowed to share.</p>
         {error && <p className="error" role="alert">{error}</p>}
 
         {brief && (
           <>
+            {brief.saved && <p className="error">Saved example, not a live AI result.</p>}
             <div className="proof">
               <blockquote>{marked()}</blockquote>
               <p className="hint">Green is confirmed, amber is unclear. Hover a highlight to see what it supports.</p>
               <div className="risk">
                 <p><b>₹{maxRisk.toLocaleString("en-IN")}</b>at risk if every guess is wrong</p>
                 <p><b>₹{expected.toLocaleString("en-IN")}</b>expected loss (estimate)</p>
+              </div>
+              <div className="chances">
+                <span className="hint">Chance of a wrong guess (0 to 1):</span>
+                {Object.keys(CHANCE).map((s) => (
+                  <label key={s}>{s} <input type="number" min="0" max="1" step="0.1" value={chance[s]}
+                    onChange={(e) => { setApproved(""); setChance({ ...chance, [s]: Math.min(1, Math.max(0, Number(e.target.value))) }); }} /></label>
+                ))}
               </div>
             </div>
             {brief.support_checked === false && <p className="error">The second AI check did not run. Please review confirmed items yourself.</p>}
@@ -217,17 +249,21 @@ ${open.map((i, n) => `${n + 1}. ${question(i)}`).join("\n")}`;
                         <button onClick={() => saveAnswer(i.field)}>Save answer</button>
                       </div>
                       <small>{name(i.field)}, up to ₹{i.cost.toLocaleString("en-IN")} at risk</small>
+                      <label className="hours">Rework hours <input type="number" min="0" value={i.hours ?? i.cost / brief.rate}
+                        onChange={(e) => { const h = Math.max(0, Number(e.target.value)); setItem(i.field, { hours: h, cost: h * brief.rate }); }} /></label>
                     </li>
                   ))}
                 </ol>
                 <button className="primary" onClick={copy}>Copy brief</button> <span role="status">{copied}</span>
                 <button onClick={approve}>Mark approved</button>
+                <button onClick={() => window.print()}>Save as PDF</button>
                 {approved && <p role="status">{approved}</p>}
               </aside>
             </div>
           </>
         )}
       </main>
+      {brief && <pre className="printonly">{briefText()}</pre>}
     </>
   );
 }

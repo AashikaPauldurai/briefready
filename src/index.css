@@ -50,3 +50,13 @@ aside li { margin-bottom:14px; }
 @media (max-width:760px) { .columns { grid-template-columns:1fr; gap:0; } .item { grid-template-columns:1fr auto; } .item input, .item small { grid-column:1 / -1; grid-row:auto; } header span { display:none; } }
 aside button { margin:6px 6px 0 0; }
 aside .row input { color:var(--ink); }
+
+.chances { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.chances input, .hours input { width: 72px; }
+.hours { display: block; margin-top: 6px; }
+.printonly { display: none; }
+@media print {
+  header, main { display: none !important; }
+  body { background: #fff; }
+  .printonly { display: block; white-space: pre-wrap; color: #000; font: 12pt/1.5 sans-serif; }
+}

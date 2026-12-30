@@ -20,7 +20,8 @@ Return JSON: {"items": [{"field": str, "value": str or null,
 "quote": str or null, "question": str or null, "options": [str]}],
 "deliverables": [str]}
 Give one item for each of these fields: %s.
-quote must be copied exactly from the message.
+quote must be one continuous piece copied exactly from the message.
+For Conflicting, quote one of the conflicting sentences.
 Confirmed only if the quote clearly supports the whole value.
 Every item that is not Confirmed needs a question.
 deliverables: only things the client actually asked for.
@@ -126,11 +127,16 @@ def analyse(req: Request):
             elif row["field"] == "design_style" and any(w in quote for w in VAGUE_STYLE):
                 row["status"] = "Ambiguous"
 
+        # A deadline without a date, or a rough amount, is still a guess
+        if row["status"] == "Confirmed" and row["field"] in ("deadline", "budget"):
+            if not re.search(r"\d", quote) or re.search(r"\b(soon|asap|around|about|approx)", quote):
+                row["status"] = "Ambiguous"
+
         row["score"] = 0
         if row["status"] != "Confirmed":
             p = CHANCE.get(row["status"], 0.5)
             row["score"] = round(p * row["cost"] - ASK_COST)
-            row["question"] = row["question"] or f"Can you clarify: {row['field']}?"
+            row["question"] = row["question"] or f"Can you clarify: {row['field'].replace('_', ' ')}?"
             max_risk += row["cost"]
             expected += round(p * row["cost"])
         items.append(row)
