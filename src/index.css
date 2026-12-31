@@ -69,3 +69,12 @@ aside .row input { color:var(--ink); }
 .clientrow { border-top: 1px solid #ccd; padding: 12px 0; }
 .client button, .clientrow input { margin: 4px 6px 4px 0; }
 .clientrow input, .client textarea { width: 100%; }
+
+.shellbar { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; }
+.land { max-width: 900px; margin: 0 auto; padding: 64px 20px; text-align: center; }
+.land h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.15; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 40px 0; text-align: left; }
+.cards > div { background: #fff; color: #14203a; border-radius: 14px; padding: 20px; }
+.box { max-width: 360px; margin: 80px auto; padding: 24px; display: grid; gap: 12px; }
+.box input { padding: 10px; }
+@media print { .shellbar { display: none !important; } }
