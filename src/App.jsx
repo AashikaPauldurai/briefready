@@ -452,7 +452,7 @@ ${open.map((i, n) => `${n + 1}. ${question(i)}`).join("\n")}`;
                         <input aria-label={`Answer for ${name(i.field)}`} placeholder="Client’s answer" value={answers[i.field] || ""} onChange={(e) => setAnswers({ ...answers, [i.field]: e.target.value })} />
                         <button onClick={() => saveAnswer(i.field)}>Save answer</button>
                       </div>
-                      <small>{name(i.field)}, up to ₹{i.cost.toLocaleString("en-IN")} at risk</small>
+                      <small>{name(i.field)}, up to ₹{i.cost.toLocaleString("en-IN")} at risk<br />{chance[i.status]} × ₹{i.cost.toLocaleString("en-IN")} − ₹200 = ₹{score(i).toLocaleString("en-IN")} priority score</small>
                       <label className="hours">Rework hours <input type="number" min="0" value={i.hours ?? i.cost / brief.rate}
                         onChange={(e) => { const h = Math.max(0, Number(e.target.value)); setItem(i.field, { hours: h, cost: h * brief.rate }); }} /></label>
                     </li>
