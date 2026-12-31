@@ -200,12 +200,20 @@ Regards`;
   const expected = open.reduce((s, i) => s + Math.round(chance[i.status] * i.cost), 0);
   const question = (i) => i.question ?? `Can you clarify the ${name(i.field)}?`;
 
+  const blockers = open.filter((i) => ["budget", "deadline"].includes(i.field));
+  const verdict = blockers.length
+    ? { tone: "stop", label: "Don’t start yet", why: `Confirm the ${blockers.map((i) => name(i.field)).join(" and ")} first.` }
+    : open.length
+      ? { tone: "care", label: "Start with care", why: `Still open: ${open.map((i) => name(i.field)).join(", ")}.` }
+      : { tone: "go", label: "Ready to start", why: "All points are confirmed." };
+
   function briefText() {
     const list = (st) => brief.items.filter((i) => st.includes(i.status))
       .map((i) => `- ${name(i.field)}: ${i.value || "not decided"}`).join("\n") || "- none";
     return `PROJECT BRIEF
 ${brief.saved ? "SAVED EXAMPLE, not a live AI result" : ""}
 ${approved || "Draft, not approved"}
+START CHECK: ${verdict.label}. ${verdict.why}
 
 Original request: "${brief.original}"
 
@@ -305,6 +313,10 @@ ${open.map((i, n) => `${n + 1}. ${question(i)}`).join("\n")}`;
         {brief && (
           <>
             {brief.saved && <p className="error">Saved example, not a live AI result.</p>}
+            <div className={`verdict ${verdict.tone}`} role="status">
+              <strong key={verdict.label}>{verdict.label}</strong>
+              <span>{verdict.why}</span>
+            </div>
             <div className="proof">
               <blockquote>{marked()}</blockquote>
               <p className="hint">Green is confirmed, amber is unclear. Hover a highlight to see what it supports.</p>
