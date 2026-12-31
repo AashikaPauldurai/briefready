@@ -104,7 +104,7 @@ def health():
 
 FALLBACK = {
     "website_type": "What kind of website do you need, and what is it for?",
-    "booking": "Do you need an enquiry form, WhatsApp ordering or online payment?",
+    "booking": "Do you need an enquiry form, online booking or ordering, or online payment?",
     "pages": "Which pages do you need?",
     "deadline": "What is the exact date you need the website by?",
     "budget": "What is your final budget in rupees?",
