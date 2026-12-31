@@ -200,3 +200,27 @@ aside li { background:rgba(255,255,255,0.08); border:0; } aside small { color:#b
 button, input, textarea, select, .upload { border-radius:3px; }
 @media print { body { background:#fff; } }
 .tag b { display:block; width:max-content; margin:0 auto 10px; } .home h1 { font-size:clamp(2.6rem,4.8vw,4.2rem); }
+
+/* Sign-in, role and dashboard share the letter theme */
+.shellbar { border-bottom:2px solid var(--ink); background:var(--paper); padding:12px 28px; }
+.shellbar strong { font:700 24px "Newsreader", Georgia, serif; }
+.stage:has(.box) .shellbar { color:var(--ink); }
+.stage .box, .stage .box:hover, .stage .box:focus-within { position:relative; max-width:520px; margin:56px auto; padding:36px 44px 40px 68px; gap:14px; background:var(--paper); transform:rotate(-0.8deg); }
+.stage .box::before { content:""; position:absolute; left:46px; top:0; bottom:0; border-left:2px solid #d9897f; }
+.stage .box::after { content:""; position:absolute; left:50%; top:-14px; width:130px; height:30px; margin-left:-65px; background:rgba(214,196,130,0.6); rotate:-3deg; }
+.stage .box h2 { margin:0; padding:0 0 12px; background:none; color:var(--ink); font-size:40px; border-bottom:2px solid var(--ink); border-radius:0; }
+.stage .box h2::before { content:"Demo only"; float:right; font:700 13px "IBM Plex Sans", sans-serif; text-transform:uppercase; letter-spacing:0.12em; color:var(--red); border:3px double currentColor; border-radius:4px; padding:4px 10px; rotate:6deg; margin:8px 0 0; }
+.stage .box input { border:0; border-bottom:2px solid #9fb3b8; border-radius:0; background:transparent; font-size:18px; padding:12px 2px; }
+.stage .box input:focus { outline:0; border-bottom-color:var(--blue); background:#fff6b8; }
+.stage .box button { padding:14px; font-weight:600; border:2px solid var(--ink); }
+.stage .box button:not(:disabled) { background:var(--ink); color:#fff; box-shadow:5px 5px 0 var(--blue); }
+.stage .box button:disabled { background:transparent; color:#8a8675; border:2px dashed #b9b39f; opacity:1; }
+.land:has(.cards) h2 { font-size:clamp(2.4rem,5vw,4rem); margin-bottom:0; }
+.land:has(.cards) .cards { gap:36px; perspective:1200px; }
+.stage .cards > div { position:relative; margin-top:28px; padding:30px; border-top:6px solid var(--blue); transform:rotateX(4deg) rotate(-1deg); transition:transform .25s ease; }
+.stage .cards > div:nth-child(2) { border-top-color:var(--amber); transform:rotateX(4deg) rotate(1deg); }
+.stage .cards > div::before { content:"Brief"; position:absolute; left:-1px; bottom:100%; margin-bottom:6px; padding:5px 22px; background:var(--blue); color:#fff; font-weight:600; border-radius:6px 6px 0 0; }
+.stage .cards > div:nth-child(2)::before { content:"Guide"; background:var(--amber); }
+.stage .cards > div:hover { transform:translateY(-8px); }
+.stage .cards h3 { font-size:28px; margin-top:0; }
+@media (prefers-reduced-motion: reduce) { .stage .cards > div, .stage .cards > div:hover { transition:none; } }
