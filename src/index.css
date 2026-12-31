@@ -233,3 +233,5 @@ button, input, textarea, select, .upload { border-radius:3px; }
 @keyframes stamp { from { scale: 1.8; opacity: 0; } to { scale: 1; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .verdict strong { animation: none; } }
 aside select, aside select option { color: #14211c; background: #fff; }
+
+@media print { html, body, #root, .stage { min-height: 0 !important; height: auto !important; } .printonly { margin: 0; } }
