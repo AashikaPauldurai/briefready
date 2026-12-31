@@ -98,3 +98,23 @@ aside .row input { color:var(--ink); }
 body { background: linear-gradient(160deg, #eef2ff, #f7eefc) fixed; }
 main aside { box-shadow: 0 24px 50px rgba(20,32,58,0.3); }
 @media print { body { background: #fff; } }
+
+/* Tool page on the same 3D background */
+.tool header { display: none; }
+.tool main { padding-bottom: 48px; }
+.tool h1 { background: linear-gradient(90deg, #7fe7ff, #b9a2ff, #ff9ed2); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tool .hint, .tool .count, .tool .chances { color: #c5cdee; }
+.tool .composer, .tool .proof, .tool .item { color: #14213d; box-shadow: 0 18px 45px rgba(0,0,0,0.4); }
+.tool .composer { border: 1px solid rgba(255,255,255,0.4); border-radius: 20px; overflow: hidden; box-shadow: 0 0 40px rgba(120,100,255,0.45), 0 24px 60px rgba(0,0,0,0.45); }
+.tool .composer .hint, .tool .proof .hint, .tool .item small { color: #5a6680; }
+.tool .item { transition: transform 0.25s; }
+.tool .item:hover { transform: perspective(900px) rotateX(3deg) translateY(-4px); }
+.tool input, .tool textarea, .tool select { color: #111; background: #fff; border: 1px solid #d5dbe7; }
+.tool .composer textarea { border: 0; }
+.tool main aside { background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(12px); border-radius: 18px; }
+.tool main button { padding: 10px 18px; transition: transform 0.2s; }
+.tool main button:not(:disabled):hover { transform: translateY(-2px); }
+.tool .error { color: #ff9aad; }
+.tool .proof .error { color: #c2334d; }
+.stage .shellbar button { background: #fff; color: #14213d; }
+@media print { .stage { background: #fff; min-height: 0; } .space { display: none; } }

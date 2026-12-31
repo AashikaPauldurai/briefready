@@ -15,8 +15,8 @@ export default function Shell() {
 
   return (
     <>
-      <div className={screen === "app" ? "" : "stage"}>
-      {screen !== "app" && <Background />}
+      <div className={screen === "app" ? "stage tool" : "stage"}>
+      <Background />
       {screen !== "home" && (
         <div className="shellbar">
           <strong>BriefReady</strong>
@@ -69,8 +69,8 @@ export default function Shell() {
           <p>Briefs are not saved yet. Closing or refreshing this tab clears them.</p>
         </div>
       )}
-      </div>
       {opened && <div style={{ display: screen === "app" ? "block" : "none" }}><App /></div>}
+      </div>
     </>
   );
 }
