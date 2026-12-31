@@ -78,3 +78,23 @@ aside .row input { color:var(--ink); }
 .box { max-width: 360px; margin: 80px auto; padding: 24px; display: grid; gap: 12px; }
 .box input { padding: 10px; }
 @media print { .shellbar { display: none !important; } }
+
+/* Front screens: moving 3D background and glass cards */
+.stage { position: relative; min-height: 100vh; overflow: hidden; color: #fff;
+  background: radial-gradient(circle at 20% 10%, #2a2f7a, transparent 55%), radial-gradient(circle at 85% 80%, #5b1e6e, transparent 50%), #070b1f; }
+.space { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.stage > :not(.space) { position: relative; z-index: 1; }
+.stage h1, .stage h2, .stage h3, .stage p { color: inherit; }
+.land h1 { background: linear-gradient(90deg, #7fe7ff, #b9a2ff, #ff9ed2); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+.stage .cards > div, .stage .box { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.18);
+  backdrop-filter: blur(10px); border-radius: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.35); transition: transform 0.3s; }
+.stage .cards > div:hover { transform: perspective(700px) rotateX(6deg) translateY(-8px); }
+.stage input { background: #fff; color: #111; border: 0; border-radius: 10px; }
+.stage button { border-radius: 999px; padding: 12px 24px; cursor: pointer; }
+.stage button.primary { background: linear-gradient(90deg, #3b6bff, #a54bff); color: #fff; border: 0; box-shadow: 0 8px 30px rgba(120,80,255,0.5); }
+.stage button:disabled { opacity: 0.5; cursor: default; }
+
+/* Tool screen: softer depth */
+body { background: linear-gradient(160deg, #eef2ff, #f7eefc) fixed; }
+main aside { box-shadow: 0 24px 50px rgba(20,32,58,0.3); }
+@media print { body { background: #fff; } }
