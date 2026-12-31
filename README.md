@@ -62,6 +62,3 @@ React (Vite), FastAPI, Pydantic, Google Gemini API with backup models, Vercel.
 
 ## Run locally
 `npm install` and `npm run dev` start the frontend. The API is in `api/index.py` and needs `GEMINI_API_KEY`.
-
-## AI assistance
-AI tools were used heavily: most of the code and this README were written with AI help.
