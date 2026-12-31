@@ -101,6 +101,17 @@ def check_support(items: list[Item]) -> bool:
 def health():
     return {"status": "ok"}
 
+FALLBACK = {
+    "website_type": "What kind of website do you need, and what is it for?",
+    "booking": "Do you need an enquiry form, WhatsApp ordering or online payment?",
+    "pages": "Which pages do you need?",
+    "deadline": "What is the exact date you need the website by?",
+    "budget": "What is your final budget in rupees?",
+    "content_provider": "Who will give the text and photos?",
+    "design_style": "Can you share a website whose style you like?",
+}
+
+
 @app.post("/api/analyse")
 def analyse(req: Request):
     message = mask(req.message)
@@ -138,7 +149,7 @@ def analyse(req: Request):
         if row["status"] != "Confirmed":
             p = CHANCE.get(row["status"], 0.5)
             row["score"] = round(p * row["cost"] - ASK_COST)
-            row["question"] = row["question"] or f"Can you clarify: {row['field'].replace('_', ' ')}?"
+            row["question"] = row["question"] or FALLBACK.get(row["field"], f"Can you clarify the {row['field'].replace('_', ' ')}?")
             max_risk += row["cost"]
             expected += round(p * row["cost"])
         items.append(row)

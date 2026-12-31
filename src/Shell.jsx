@@ -88,7 +88,7 @@ export default function Shell() {
             <div><h3>{opened ? "Current brief" : "New brief"}</h3><p>Paste a client message and check it.</p><button className="primary" onClick={openTool}>Open</button></div>
             <div><h3>How the client link works</h3><p>Copy the link, send it, then paste the client’s reply code back into your brief.</p></div>
           </div>
-          <p>Briefs are not saved yet. Closing or refreshing this tab clears them.</p>
+          <p>Your brief is saved in this browser only. Use Delete brief to remove it.</p>
         </div>
       )}
       {opened && <div style={{ display: screen === "app" ? "block" : "none" }}><App /></div>}

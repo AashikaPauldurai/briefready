@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const SAMPLE = "Need a nice hotel website with booking.";
 const CHANCE = { Ambiguous: 0.5, Missing: 0.6, Conflicting: 0.7 };
@@ -13,38 +13,55 @@ const EXAMPLE = {
     { field: "design_style", value: "nice", status: "Ambiguous", quote: SAMPLE, cost: 1500, question: "Can you share a website whose style you like?", options: [] },
   ],
 };
+const KEY = "briefready-draft";
+function loadDraft() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
+}
 const STATUSES = ["Confirmed", "Ambiguous", "Conflicting", "Missing"];
 const name = (f) => f.replaceAll("_", " ");
 
 export default function App() {
-  const [message, setMessage] = useState("");
-  const [rate, setRate] = useState(500);
-  const [brief, setBrief] = useState(null);
+  const [message, setMessage] = useState(() => loadDraft().message ?? "");
+  const [rate, setRate] = useState(() => loadDraft().rate ?? 500);
+  const [brief, setBrief] = useState(() => loadDraft().brief ?? null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState("");
   const [answers, setAnswers] = useState({});
   const [followUp, setFollowUp] = useState("");
-  const [approved, setApproved] = useState("");
-  const [version, setVersion] = useState(0);
+  const [approved, setApproved] = useState(() => loadDraft().approved ?? "");
+  const [version, setVersion] = useState(() => loadDraft().version ?? 0);
 
   const [chance, setChance] = useState(CHANCE);
   const score = (i) => Math.round((chance[i.status] || 0) * i.cost - 200);
 
-  const [history, setHistory] = useState([]);
+  const [history, setHistory] = useState(() => loadDraft().history ?? []);
   const log = (text) => setHistory((h) => [...h, `${new Date().toLocaleString("en-IN")}: ${text}`]);
   const setOut = (outOfScope) => { setCopied(""); setApproved(""); setBrief((b) => ({ ...b, outOfScope })); };
-  const [sent, setSent] = useState(null);
+  const [sent, setSent] = useState(() => loadDraft().sent ?? null);
   const [reply, setReply] = useState("");
   const [notice, setNotice] = useState("");
   const snapshot = () => JSON.stringify([brief.items, brief.deliverables]);
 
+  useEffect(() => {
+    try {
+      if (brief) localStorage.setItem(KEY, JSON.stringify({ message, rate, brief, approved, version, history, sent }));
+      else localStorage.removeItem(KEY);
+    } catch { /* storage is off: the brief lasts only while the tab is open */ }
+  }, [message, rate, brief, approved, version, history, sent]);
+
+  function deleteBrief() {
+    if (!window.confirm("Delete this brief from this browser? This cannot be undone.")) return;
+    setBrief(null); setMessage(""); setHistory([]); setApproved(""); setVersion(0); setSent(null);
+    setAnswers({}); setFollowUp(""); setReply(""); setNotice(""); setCopied("");
+  }
+
   async function copyLink() {
     const id = Date.now().toString(36);
     const items = brief.items.map(({ field, value, status, question, options }) => ({ field, value, status, question, options }));
-    const link = `${location.origin}/#c=${pack({ id, items, deliverables: brief.deliverables })}`;
+    const link = `${location.origin}/#c=${pack({ id, expires: Date.now() + 7 * 24 * 60 * 60 * 1000, items, deliverables: brief.deliverables })}`;
     setSent({ id, snap: snapshot(), link });
-    try { await navigator.clipboard.writeText(link); setNotice("Link copied. Keep this tab open until the client replies."); }
+    try { await navigator.clipboard.writeText(link); setNotice("Link copied. The link works for 7 days."); }
     catch { setNotice("Copy the link from the box below."); }
   }
 
@@ -241,7 +258,7 @@ ${open.map((i, n) => `${n + 1}. ${question(i)}`).join("\n")}`;
             <button className="primary" onClick={analyse} disabled={loading || message.trim().length < 5}>{loading ? "Reading the message…" : "Analyse message"}</button>
           </div>
         </div>
-        <p className="hint">Your message is sent to an AI service (Google Gemini). Phone numbers and email IDs are masked first. Remove other private details, and paste only messages you are allowed to share.</p>
+        <p className="hint">Your message is sent to an AI service (Google Gemini). Phone numbers and email IDs are masked first. Your brief is saved in this browser until you delete it. Remove other private details, and paste only messages you are allowed to share.</p>
         {error && <p className="error" role="alert">{error}</p>}
 
         {brief && (
@@ -319,6 +336,7 @@ ${open.map((i, n) => `${n + 1}. ${question(i)}`).join("\n")}`;
                 <button onClick={approve}>Mark approved</button>
                 <button onClick={() => window.print()}>Save as PDF</button>
                 <button onClick={copyLink}>Copy client link</button>
+                <button onClick={deleteBrief}>Delete brief</button>
               <div className="reply">
                 {sent && <input readOnly value={sent.link} onFocus={(e) => e.target.select()} />}
                 <textarea rows="3" placeholder="Paste the client’s reply code" value={reply} onChange={(e) => setReply(e.target.value)} />

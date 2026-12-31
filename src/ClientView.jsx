@@ -10,6 +10,7 @@ export default function ClientView() {
   const [reply, setReply] = useState("");
   let data;
   try { data = unpack(location.hash.slice(3)); } catch { return <p className="client">This link is incomplete. Please ask for it again.</p>; }
+  if (data.expires && Date.now() > data.expires) return <p className="client">This link has expired. Please ask for a new one.</p>;
   const change = (field, v) => { setReply(""); setAnswers({ ...answers, [field]: v }); };
 
   async function send() {
