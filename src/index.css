@@ -165,21 +165,3 @@ body { background: var(--bg); }
 .stage .box { max-width: 420px; margin-top: 40px; padding: 0 28px 28px; gap: 14px; box-shadow: -16px 16px 0 #0f6b52, -32px 32px 0 #cfe3d8, 0 50px 70px rgba(19,38,31,0.22); transform: perspective(1100px) rotateY(7deg) rotateX(3deg); transition: transform .3s ease; } .stage .box:hover, .stage .box:focus-within { transform: none; } .stage .box h2 { margin: 0 -28px; padding: 26px 28px; background: var(--ink); color: #fff; border-radius: 12px 12px 0 0; } .stage .box p { margin: 0; font-size: 14px; } .stage .box button { padding: 13px; font-weight: 600; } .stage .box button:not(:disabled) { background: var(--blue); border-color: var(--blue); color: #fff; } @media (max-width: 760px), (prefers-reduced-motion: reduce) { .stage .box { transform: none; } }
 .stage:has(.box)::before, .stage:has(.box)::after { position: fixed; width: 250px; padding: 24px; white-space: pre; line-height: 2.2; font-weight: 600; background: #fff; color: #13261f; border-radius: 12px; border-top: 6px solid #0f6b52; box-shadow: 0 30px 50px rgba(19,38,31,0.16); } .stage:has(.box)::before { content: "Example brief\A Confirmed: website type\A Unclear: deadline\A Missing: budget"; left: 6vw; top: 30vh; transform: perspective(900px) rotateY(22deg); } .stage:has(.box)::after { content: "Ask first\A Which date?\A What is the budget?\A How many pages?"; right: 6vw; top: 38vh; transform: perspective(900px) rotateY(-22deg); } @media (max-width: 1100px) { .stage:has(.box)::before, .stage:has(.box)::after { display: none; } }
 .stage:has(.box)::before, .stage:has(.box)::after { display: none; } .stage .box { transform: none; max-width: 440px; margin-top: 7vh; box-shadow: 0 30px 70px rgba(0,0,0,0.4); } .stage .box h2::before { content: "Step 1 of 2"; display: block; font-size: 13px; font-weight: 600; color: #8fe3be; margin-bottom: 4px; } .stage .box input { border: 2px solid #d5e0da; padding: 14px; } .stage .box input:focus { border-color: #0f6b52; outline: 4px solid #cfe3d8; } .stage .box button:not(:disabled) { background: #0f6b52; color: #fff; } .stage .box button:disabled { background: #e6ece9; border-color: #e6ece9; color: #6b7a73; opacity: 1; }
-/* Sign-in: off-white page with two tilted brief sheets */
-.stage:has(.box) { background: transparent; }
-.stage:has(.box) .shellbar { color: var(--ink); }
-body:has(.box)::before { background-image: linear-gradient(rgba(15,107,82,0.22) 2px, transparent 2px), linear-gradient(90deg, rgba(15,107,82,0.22) 2px, transparent 2px); z-index: -1; }
-
-.stage:has(.box)::before, .stage:has(.box)::after {
-  content: ""; display: block; position: fixed; z-index: 0; pointer-events: none;
-  top: 26vh; width: min(230px, 18vw); height: 300px; padding: 0; animation: none;
-  border: 1px solid #d5e0da; border-top: 8px solid #0f6b52; border-radius: 8px;
-  background: repeating-linear-gradient(transparent 0 27px, #e3ebe6 27px 29px) 0 34px / 100% 100% no-repeat, #fff;
-  box-shadow: 0 30px 45px rgba(19,38,31,0.16);
-}
-.stage:has(.box)::before { left: 5vw; right: auto; transform: perspective(900px) rotateY(24deg) rotateZ(-4deg); }
-.stage:has(.box)::after { right: 5vw; left: auto; transform: perspective(900px) rotateY(-24deg) rotateZ(4deg); }
-
-@media (max-width: 900px) {
-  .stage:has(.box)::before, .stage:has(.box)::after { display: none; }
-}
