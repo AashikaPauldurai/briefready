@@ -31,6 +31,9 @@ export default function App() {
   const [chance, setChance] = useState(CHANCE);
   const score = (i) => Math.round((chance[i.status] || 0) * i.cost - 200);
 
+  const [history, setHistory] = useState([]);
+  const log = (text) => setHistory((h) => [...h, `${new Date().toLocaleString("en-IN")}: ${text}`]);
+  const setOut = (outOfScope) => { setCopied(""); setApproved(""); setBrief((b) => ({ ...b, outOfScope })); };
   const [sent, setSent] = useState(null);
   const [reply, setReply] = useState("");
   const [notice, setNotice] = useState("");
@@ -60,16 +63,17 @@ export default function App() {
       setApproved(`Version ${version + 1} approved by client on ${new Date().toLocaleString("en-IN")}${open ? ` (${open} points still open)` : ""}`);
     } else setApproved("");
     setSent(null); setReply(""); setNotice("Client reply added.");
+    log(r.approved ? "Client reply added, with approval" : "Client reply added");
   }
 
   function showExample() {
-    setError(""); setCopied(""); setAnswers({}); setApproved(""); setVersion(0); setFollowUp("");
+    setError(""); setCopied(""); setAnswers({}); setApproved(""); setVersion(0); setFollowUp(""); setHistory([]);
     setMessage(SAMPLE);
     setBrief({ ...EXAMPLE, rate: 500, saved: true });
   }
 
   async function analyse() {
-    setLoading(true); setError(""); setBrief(null); setCopied(""); setAnswers({}); setApproved(""); setVersion(0); setFollowUp("");
+    setLoading(true); setError(""); setBrief(null); setCopied(""); setAnswers({}); setApproved(""); setVersion(0); setFollowUp(""); setHistory([]);
     try {
       const r = await fetch("/api/analyse", {
         method: "POST",
@@ -94,6 +98,7 @@ export default function App() {
     const a = (answers[field] || "").trim();
     if (!a) return;
     setItem(field, { value: a, status: "Confirmed", quote: null, answer: a });
+    log(`Answer saved for ${field.replace(/_/g, " ")}: ${a}`);
     setAnswers({ ...answers, [field]: "" });
   }
 
@@ -107,6 +112,7 @@ export default function App() {
       });
       if (!r.ok) throw new Error();
       const next = await r.json();
+      log("Follow-up message checked for budget and deadline changes");
       const plain = (v) => (v || "").toLowerCase().replace(/[^a-z0-9]/g, "");
       setBrief((b) => ({
         ...b,
@@ -130,6 +136,7 @@ export default function App() {
   }
 
   function approve() {
+    log(`Version ${version + 1} marked approved`);
     setVersion(version + 1);
     setApproved(`Version ${version + 1} marked approved on ${new Date().toLocaleString("en-IN")}`);
     setCopied("");
@@ -160,6 +167,12 @@ ${list(["Missing"])}
 
 DELIVERABLES
 ${brief.deliverables.map((d) => `[ ] ${d}`).join("\n")}
+
+OUT OF SCOPE
+${(brief.outOfScope || []).filter(Boolean).map((d) => `- ${d}`).join("\n") || "- none listed"}
+
+CHANGE HISTORY
+${history.join("\n") || "- no changes yet"}
 
 QUESTIONS FOR THE CLIENT
 ${open.map((i, n) => `${n + 1}. ${question(i)}`).join("\n")}`;
@@ -268,6 +281,21 @@ ${open.map((i, n) => `${n + 1}. ${question(i)}`).join("\n")}`;
                     </div>
                   ))}
                   <button onClick={() => setList([...brief.deliverables, ""])}>Add item</button>
+                </section>
+                <section>
+                  <h2>Out of scope</h2>
+                  <p className="hint">Write what is not included, so it is agreed early.</p>
+                  {(brief.outOfScope || []).map((d, n) => (
+                    <div className="row" key={n}>
+                      <input aria-label="Out of scope item" value={d} onChange={(e) => setOut(brief.outOfScope.map((x, k) => (k === n ? e.target.value : x)))} />
+                      <button onClick={() => setOut(brief.outOfScope.filter((_, k) => k !== n))}>Remove</button>
+                    </div>
+                  ))}
+                  <button onClick={() => setOut([...(brief.outOfScope || []), ""])}>Add item</button>
+                </section>
+                <section>
+                  <h2>Change history</h2>
+                  {history.length ? <ul>{history.map((h, n) => <li key={n}>{h}</li>)}</ul> : <p className="hint">No changes yet.</p>}
                 </section>
               </div>
               <aside>
