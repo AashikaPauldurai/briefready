@@ -190,3 +190,4 @@ aside small { color:#5a6680; }
 .home .primary, .home .primary:hover { box-shadow:none; transform:none; }
 .upload { cursor:pointer; border:1px solid #cfd5d2; border-radius:8px; padding:10px 14px; }
 .upload input { display:none; }
+body, .stage, .stage:has(.box) { background: #f3f6f4; } .client { background: #fff; border: 1px solid #e0e5e2; border-radius: 12px; padding: 28px; margin-top: 32px; margin-bottom: 32px; max-width: 720px; } .client h1 { font-size: 30px; margin-top: 0; padding-bottom: 16px; border-bottom: 3px solid #0f6b52; } .client .clientrow strong { text-transform: capitalize; } .stage .box, .layer, .steps li, .tool .composer, .tool .proof, .tool .item { background-color: #fff; }
