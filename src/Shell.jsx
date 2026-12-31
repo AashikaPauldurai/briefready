@@ -1,6 +1,5 @@
 import { useState } from "react";
 import App from "./App.jsx";
-import Background from "./Background.jsx";
 
 export default function Shell() {
   const [screen, setScreen] = useState("home");
@@ -16,7 +15,6 @@ export default function Shell() {
   return (
     <>
       <div className={screen === "app" ? "stage tool" : "stage"}>
-      <Background />
       {screen !== "home" && (
         <div className="shellbar">
           <strong>BriefReady</strong>
@@ -24,18 +22,28 @@ export default function Shell() {
         </div>
       )}
       {screen === "home" && (
-        <div className="land">
-          <p className="tag">BriefReady by Team Pramana</p>
-          <h1>Know what the client really said, before you start.</h1>
-          <p>Paste a website request. See what is confirmed, unclear or missing, and ask the costly questions first.</p>
-          <button className="primary" onClick={() => setScreen("login")}>Get started</button>
-          <div className="example">
-            <p>A client writes:</p>
-            <blockquote>“Need a <mark className="confirmed">hotel website</mark> with <mark>booking</mark>.”</blockquote>
-            <p><b>Confirmed:</b> a hotel website.</p>
-            <p><b>Unclear:</b> “booking” could mean an enquiry form, WhatsApp or online payment.</p>
-            <p><b>Missing:</b> the pages, the budget and the deadline.</p>
+        <div className="home">
+          <div className="split">
+            <div>
+              <strong>BriefReady</strong>
+              <h1>Check a client’s request before you start building.</h1>
+              <p>Paste the message. See what is confirmed, unclear or missing, and what to ask first.</p>
+              <button className="primary" onClick={() => setScreen("login")}>Get started</button>
+            </div>
+            <div className="example">
+              <p>Example message</p>
+              <blockquote>“Enakku oru <mark className="confirmed">shop website</mark> venum, <mark>seekiram</mark> venum.”</blockquote>
+              <p><b>Confirmed:</b> a shop website.</p>
+              <p><b>Unclear:</b> “seekiram” has no date.</p>
+              <p><b>Missing:</b> pages, budget, who gives the photos and text.</p>
+              <p><b>Ask:</b> Which date do you need it by?</p>
+            </div>
           </div>
+          <ol className="steps">
+            <li><b>Paste</b> the client’s message.</li>
+            <li><b>Check</b> the brief and ask the costly questions.</li>
+            <li><b>Client approves</b> through a link.</li>
+          </ol>
         </div>
       )}
       {screen === "login" && (
