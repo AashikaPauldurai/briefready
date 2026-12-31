@@ -62,3 +62,10 @@ aside .row input { color:var(--ink); }
 }
 .hours input, .chances input { color: #111; background: #fff; }
 .hours input, .chances input { color: #111; background: #fff; }
+
+.reply { display: grid; gap: 8px; margin-top: 12px; }
+.reply input, .reply textarea { color: #111; background: #fff; width: 100%; }
+.client { max-width: 640px; margin: 0 auto; padding: 16px; }
+.clientrow { border-top: 1px solid #ccd; padding: 12px 0; }
+.client button, .clientrow input { margin: 4px 6px 4px 0; }
+.clientrow input, .client textarea { width: 100%; }

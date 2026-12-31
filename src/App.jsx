@@ -2,6 +2,8 @@ import { useState } from "react";
 
 const SAMPLE = "Need a nice hotel website with booking.";
 const CHANCE = { Ambiguous: 0.5, Missing: 0.6, Conflicting: 0.7 };
+import { pack, unpack } from "./ClientView.jsx";
+
 const EXAMPLE = {
   original: SAMPLE, deliverables: ["Hotel website", "Booking feature"],
   items: [
@@ -28,6 +30,37 @@ export default function App() {
 
   const [chance, setChance] = useState(CHANCE);
   const score = (i) => Math.round((chance[i.status] || 0) * i.cost - 200);
+
+  const [sent, setSent] = useState(null);
+  const [reply, setReply] = useState("");
+  const [notice, setNotice] = useState("");
+  const snapshot = () => JSON.stringify([brief.items, brief.deliverables]);
+
+  async function copyLink() {
+    const id = Date.now().toString(36);
+    const items = brief.items.map(({ field, value, status, question, options }) => ({ field, value, status, question, options }));
+    const link = `${location.origin}/#c=${pack({ id, items, deliverables: brief.deliverables })}`;
+    setSent({ id, snap: snapshot(), link });
+    try { await navigator.clipboard.writeText(link); setNotice("Link copied. Keep this tab open until the client replies."); }
+    catch { setNotice("Copy the link from the box below."); }
+  }
+
+  function applyReply() {
+    let r;
+    try { r = unpack(reply); } catch { setNotice("That is not a valid reply code."); return; }
+    if (!sent || r.id !== sent.id || sent.snap !== snapshot()) { setNotice("This reply is for an older brief. Send a new link."); return; }
+    const items = brief.items.map((i) => {
+      const a = String(r.answers?.[i.field] || "").trim();
+      return a ? { ...i, value: a, status: "Confirmed", quote: a, fromClient: true } : i;
+    });
+    setBrief({ ...brief, items });
+    const open = items.filter((i) => i.status !== "Confirmed").length;
+    if (r.approved) {
+      setVersion(version + 1);
+      setApproved(`Version ${version + 1} approved by client on ${new Date().toLocaleString("en-IN")}${open ? ` (${open} points still open)` : ""}`);
+    } else setApproved("");
+    setSent(null); setReply(""); setNotice("Client reply added.");
+  }
 
   function showExample() {
     setError(""); setCopied(""); setAnswers({}); setApproved(""); setVersion(0); setFollowUp("");
@@ -257,6 +290,13 @@ ${open.map((i, n) => `${n + 1}. ${question(i)}`).join("\n")}`;
                 <button className="primary" onClick={copy}>Copy brief</button> <span role="status">{copied}</span>
                 <button onClick={approve}>Mark approved</button>
                 <button onClick={() => window.print()}>Save as PDF</button>
+                <button onClick={copyLink}>Copy client link</button>
+              <div className="reply">
+                {sent && <input readOnly value={sent.link} onFocus={(e) => e.target.select()} />}
+                <textarea rows="3" placeholder="Paste the client’s reply code" value={reply} onChange={(e) => setReply(e.target.value)} />
+                <button onClick={applyReply} disabled={!reply.trim()}>Apply client reply</button>
+                {notice && <p>{notice}</p>}
+                </div>
                 {approved && <p role="status">{approved}</p>}
               </aside>
             </div>

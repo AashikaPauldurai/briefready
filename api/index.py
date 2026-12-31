@@ -13,6 +13,7 @@ CHANCE = {"Ambiguous": 0.5, "Missing": 0.6, "Conflicting": 0.7}
 ASK_COST = 200
 CLEAR_BOOKING = ["payment", "pay online", "whatsapp", "enquiry", "inquiry"]
 VAGUE_STYLE = ["nice", "good", "modern"]
+VAGUE_STYLE = [*VAGUE_STYLE, "simple", "attractive", "beautiful", "professional", "stylish", "premium", "clean"]
 
 PROMPT = """You analyse a client's website request. Never invent facts.
 Return JSON: {"items": [{"field": str, "value": str or null,
@@ -129,7 +130,7 @@ def analyse(req: Request):
 
         # A deadline without a date, or a rough amount, is still a guess
         if row["status"] == "Confirmed" and row["field"] in ("deadline", "budget"):
-            if not re.search(r"\d", quote) or re.search(r"\b(soon|asap|around|about|approx)", quote):
+            if not re.search(r"\d", quote) or re.search(r"\b(soon|asap|around|about|approx|next|early|end of|later|quickly|urgent)", quote):
                 row["status"] = "Ambiguous"
 
         row["score"] = 0
