@@ -17,6 +17,11 @@ const KEY = "briefready-draft";
 function loadDraft() {
   try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
 }
+const TEMPLATES = {
+  "Shop website": "I need a website for my shop. Customers should see the products and order on WhatsApp. I need it soon.",
+  "Portfolio": "We want a portfolio website with 5 pages. Budget is Rs 15,000 and we need it by 20 January. We will give all photos and text.",
+  "Landing page": "Can you make a nice landing page for our new course with a sign-up form?",
+};
 const STATUSES = ["Confirmed", "Ambiguous", "Conflicting", "Missing"];
 const name = (f) => f.replaceAll("_", " ");
 
@@ -54,6 +59,37 @@ export default function App() {
     if (!window.confirm("Delete this brief from this browser? This cannot be undone.")) return;
     setBrief(null); setMessage(""); setHistory([]); setApproved(""); setVersion(0); setSent(null);
     setAnswers({}); setFollowUp(""); setReply(""); setNotice(""); setCopied("");
+  }
+
+  async function readFile(e) {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > 20000) { setError("That file is too large. Use a short .txt or .md file."); return; }
+    setError(""); setMessage(await file.text());
+  }
+
+  const [proposed, setProposed] = useState("");
+  async function copyProposal() {
+    const value = (f) => brief.items.find((i) => i.field === f && i.status === "Confirmed")?.value || "to be agreed";
+    const list = (l) => (l || []).filter(Boolean).map((d) => `- ${d}`).join("\n") || "- to be agreed";
+    const ask = brief.items.filter((i) => i.status !== "Confirmed").map((i, n) => `${n + 1}. ${i.question}`).join("\n");
+    const text = `Hello,
+
+Thank you for your request. Here is my draft proposal.
+
+What I will deliver:
+${list(brief.deliverables)}
+
+Not included:
+${list(brief.outOfScope)}
+
+Deadline: ${value("deadline")}
+Budget: ${value("budget")}
+${ask ? `\nBefore I start, please confirm:\n${ask}\n` : ""}
+Regards`;
+    try { await navigator.clipboard.writeText(text); setProposed("Proposal copied."); }
+    catch { setProposed("Copying is blocked in this browser."); }
   }
 
   async function copyLink() {
@@ -254,6 +290,11 @@ ${open.map((i, n) => `${n + 1}. ${question(i)}`).join("\n")}`;
           <div className="bar">
             <label>Hourly rate ₹<input type="number" value={rate} onChange={(e) => setRate(e.target.value)} /></label>
             <button onClick={() => setMessage(SAMPLE)}>Try sample</button>
+            <select aria-label="Template" value="" onChange={(e) => setMessage(TEMPLATES[e.target.value])}>
+              <option value="" disabled>Templates</option>
+              {Object.keys(TEMPLATES).map((t) => <option key={t}>{t}</option>)}
+            </select>
+            <label className="upload">Upload .txt<input type="file" accept=".txt,.md" onChange={readFile} /></label>
             <button onClick={showExample} disabled={loading}>Saved example</button>
             <button className="primary" onClick={analyse} disabled={loading || message.trim().length < 5}>{loading ? "Reading the message…" : "Analyse message"}</button>
           </div>
@@ -337,6 +378,8 @@ ${open.map((i, n) => `${n + 1}. ${question(i)}`).join("\n")}`;
                 <button onClick={() => window.print()}>Save as PDF</button>
                 <button onClick={copyLink}>Copy client link</button>
                 <button onClick={deleteBrief}>Delete brief</button>
+                <button onClick={copyProposal}>Copy proposal draft</button>
+                {proposed && <span>{proposed}</span>}
               <div className="reply">
                 {sent && <input readOnly value={sent.link} onFocus={(e) => e.target.select()} />}
                 <textarea rows="3" placeholder="Paste the client’s reply code" value={reply} onChange={(e) => setReply(e.target.value)} />
