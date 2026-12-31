@@ -91,3 +91,4 @@ aside .row input { color:var(--ink); }
 .steps li { flex: 1; }
 @media (max-width: 760px) { .split { grid-template-columns: 1fr; gap: 24px; } .steps { flex-direction: column; gap: 8px; } }
 @media print { body { background: #fff; } .shellbar { display: none !important; } }
+.example { transition: transform .3s ease; } .example:hover { transform: perspective(900px) rotateX(4deg) rotateY(-6deg); } @media (prefers-reduced-motion: reduce) { .example, .example:hover { transition: none; transform: none; } }
