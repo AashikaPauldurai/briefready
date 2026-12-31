@@ -40,11 +40,13 @@ export default function Shell() {
               <div className="stack">
                 <div className="layer msg">
                   <small>Example message</small>
-                  <blockquote>“Enakku oru <mark className="confirmed">shop website</mark> venum, <mark>seekiram</mark> venum.”</blockquote>
+                  <blockquote>“I need a <mark className="confirmed">shop website</mark>, <mark>as soon as possible</mark>.”</blockquote>
                 </div>
+                <div className="tags">
                 <div className="layer tag ok"><b>Confirmed</b>Shop website</div>
-                <div className="layer tag unclear"><b>Unclear</b>“seekiram” has no date</div>
-                <div className="layer tag missing"><b>Missing</b>Pages, budget, photos and text</div>
+                <div className="layer tag unclear"><b>Unclear</b>No exact date</div>
+                <div className="layer tag missing"><b>Missing</b>Pages and budget</div>
+                </div>
                 <div className="layer ask"><b>Ask first</b>Which date do you need it by?</div>
               </div>
             </div>

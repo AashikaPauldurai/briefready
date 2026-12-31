@@ -138,3 +138,27 @@ body { background: var(--bg); }
 @keyframes lift { 0%,100% { translate: 0 0; } 50% { translate: 0 -7px; } }
 @media (max-width: 760px) { .stack { transform: none; } .layer { transform: none; margin-left: 0; margin-right: 0; } }
 @media (prefers-reduced-motion: reduce) { .stack { transform: none; } .layer { animation: none; } }
+
+/* Aligned 3D layout, same depth style on every page */
+.home { max-width: 1160px; padding-top: 56px; }
+.split { grid-template-columns: 1fr 1fr; gap: 64px; }
+.scene { --rx: 6deg; --ry: -10deg; }
+.stack { gap: 16px; }
+.tags { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; transform-style: preserve-3d; }
+.tag { margin: 0; border-left: 1px solid #d5e0da; border-top: 5px solid var(--green); transform: translateZ(55px); }
+.tag.unclear { border-left-color: #d5e0da; border-top-color: var(--amber); transform: translateZ(75px); }
+.tag.missing { border-left-color: #d5e0da; border-top-color: var(--red); transform: translateZ(55px); }
+.ask { margin: 0; transform: translateZ(100px); }
+.steps { margin-top: 80px; }
+.tool .composer, .tool .proof, .tool .item, .tool main aside, .stage .box, .stage .cards > div, .client .clientrow { border: 1px solid #d5e0da; border-radius: 12px; box-shadow: 0 6px 0 #dbe8e1, 0 18px 36px rgba(19,38,31,0.12); }
+.tool .item { border-left: 6px solid var(--amber); }
+.tool .item.confirmed { border-left-color: var(--green); }
+.tool .item.missing { border-left-color: var(--red); }
+.tool .composer { border: 2px solid var(--ink); }
+.tool main aside { background: var(--ink); color: #fff; }
+.stage .box, .stage .cards > div { background: #fff; color: var(--ink); }
+.client .clientrow { background: #fff; padding: 16px; margin-bottom: 14px; }
+.tool .item, .stage .cards > div, .client .clientrow { transition: transform .25s ease; }
+.tool .item:hover, .stage .cards > div:hover, .client .clientrow:hover { transform: perspective(900px) rotateX(3deg) translateY(-4px); }
+@media (max-width: 760px) { .split, .tags { grid-template-columns: 1fr; } .tag, .ask { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tool .item:hover, .stage .cards > div:hover, .client .clientrow:hover { transform: none; } }
