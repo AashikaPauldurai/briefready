@@ -23,6 +23,7 @@ Return JSON: {"items": [{"field": str, "value": str or null,
 Give one item for each of these fields: %s.
 quote must be one continuous piece copied exactly from the message.
 For Conflicting, quote one of the conflicting sentences.
+Write every money amount and option in Indian rupees (Rs), never in dollars.
 Confirmed only if the quote clearly supports the whole value.
 Every item that is not Confirmed needs a question.
 deliverables: only things the client actually asked for.
