@@ -5,6 +5,11 @@ export default function Shell() {
   const [screen, setScreen] = useState("home");
   const [name, setName] = useState("");
   const [opened, setOpened] = useState(false);
+  const [contact, setContact] = useState("");
+  const [code, setCode] = useState("");
+  const [otp, setOtp] = useState("");
+  const [role, setRole] = useState("");
+  const validContact = /^\S+@\S+\.\S+$/.test(contact.trim()) || /^\d{10}$/.test(contact.trim());
   const openTool = () => { setOpened(true); setScreen("app"); };
 
   return (
@@ -31,14 +36,29 @@ export default function Shell() {
       {screen === "login" && (
         <div className="box">
           <h2>Demo sign-in</h2>
-          <p>This is not a real account. No password is needed and nothing is stored.</p>
+          <p>This is not real verification. No OTP is sent and nothing is stored. You may use a made-up email or number.</p>
           <input placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} />
-          <button className="primary" disabled={!name.trim()} onClick={() => setScreen("dash")}>Continue</button>
+          <input placeholder="Email or 10-digit phone number" value={contact} onChange={(e) => { setContact(e.target.value); setCode(""); setOtp(""); }} />
+          <button disabled={!name.trim() || !validContact} onClick={() => setCode(String(Math.floor(1000 + Math.random() * 9000)))}>Get demo OTP</button>
+          {code && <>
+            <p>Your demo OTP is <strong>{code}</strong></p>
+            <input placeholder="Enter OTP" inputMode="numeric" value={otp} onChange={(e) => setOtp(e.target.value)} />
+            <button className="primary" disabled={otp.trim() !== code} onClick={() => setScreen("role")}>Verify</button>
+          </>}
+        </div>
+      )}
+      {screen === "role" && (
+        <div className="box">
+          <h2>What is your role?</h2>
+          {["Freelancer", "Small team member", "Student"].map((r) => (
+            <button key={r} onClick={() => { setRole(r); setScreen("dash"); }}>{r}</button>
+          ))}
         </div>
       )}
       {screen === "dash" && (
         <div className="land">
           <h2>Welcome, {name}</h2>
+          <p>{role}</p>
           <div className="cards">
             <div><h3>{opened ? "Current brief" : "New brief"}</h3><p>Paste a client message and check it.</p><button className="primary" onClick={openTool}>Open</button></div>
             <div><h3>How the client link works</h3><p>Copy the link, send it, then paste the client’s reply code back into your brief.</p></div>
