@@ -23,12 +23,12 @@ export default function Background() {
         return [w / 2 + x1 * size * p, h / 2 + y1 * size * p, p];
       });
       flat.forEach(([x, y, p], n) => {
-        g.fillStyle = `hsla(${190 + (n % 90)}, 90%, 70%, ${Math.max(0.15, p - 0.55)})`;
+        g.fillStyle = `hsla(41, 100%, 67%, ${Math.max(0.15, p - 0.55)})`;
         g.beginPath(); g.arc(x, y, p * p * 1.8, 0, 7); g.fill();
         for (const step of [8, 13]) {
           const q = flat[n + step];
           if (!q) continue;
-          g.strokeStyle = `rgba(130,160,255,${Math.max(0.03, (p - 0.7) * 0.3)})`;
+          g.strokeStyle = `rgba(255,200,87,${Math.max(0.03, (p - 0.7) * 0.3)})`;
           g.beginPath(); g.moveTo(x, y); g.lineTo(q[0], q[1]); g.stroke();
         }
       });

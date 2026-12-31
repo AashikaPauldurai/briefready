@@ -29,10 +29,12 @@ export default function Shell() {
           <h1>Know what the client really said, before you start.</h1>
           <p>Paste a website request. See what is confirmed, unclear or missing, and ask the costly questions first.</p>
           <button className="primary" onClick={() => setScreen("login")}>Get started</button>
-          <div className="cards">
-            <div><h3>Source for each point</h3><p>Quotes from the message show where it came from.</p></div>
-            <div><h3>Costly doubts first</h3><p>Questions are ranked by estimated rework cost.</p></div>
-            <div><h3>Client link</h3><p>The client answers and approves without installing anything.</p></div>
+          <div className="example">
+            <p>A client writes:</p>
+            <blockquote>“Need a <mark className="confirmed">hotel website</mark> with <mark>booking</mark>.”</blockquote>
+            <p><b>Confirmed:</b> a hotel website.</p>
+            <p><b>Unclear:</b> “booking” could mean an enquiry form, WhatsApp or online payment.</p>
+            <p><b>Missing:</b> the pages, the budget and the deadline.</p>
           </div>
         </div>
       )}

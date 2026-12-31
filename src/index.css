@@ -118,3 +118,17 @@ main aside { box-shadow: 0 24px 50px rgba(20,32,58,0.3); }
 .tool .proof .error { color: #c2334d; }
 .stage .shellbar button { background: #fff; color: #14213d; }
 @media print { .stage { background: #fff; min-height: 0; } .space { display: none; } }
+
+/* Plain ink and amber, no gradients */
+body { background: #f4f1ea; }
+.stage { background: #0f172b; }
+.land { text-align: left; }
+.land h1, .tool h1 { background: none; color: #fff !important; }
+.stage button.primary { background: #ffc857; color: #14213d; box-shadow: none; border-radius: 6px; }
+.stage button { border-radius: 6px; }
+.stage .cards > div:hover, .tool .item:hover, .tool main button:not(:disabled):hover { transform: none; }
+.tool .composer { box-shadow: 8px 8px 0 #ffc857; border-radius: 8px; }
+.example { margin-top: 48px; padding: 24px; background: #fff; color: #14213d; border-left: 6px solid #ffc857; border-radius: 4px; }
+.stage .example p { color: #14213d; }
+.example blockquote { margin: 8px 0 20px; }
+@media print { .stage, body { background: #fff; } }
