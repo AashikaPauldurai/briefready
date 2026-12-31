@@ -25,6 +25,17 @@ const TEMPLATES = {
 const STATUSES = ["Confirmed", "Ambiguous", "Conflicting", "Missing"];
 const name = (f) => f.replaceAll("_", " ");
 
+const LANGUAGES = ["English", "Tanglish", "Tamil", "Hindi", "Telugu", "Malayalam", "Kannada", "Bengali", "Marathi"];
+const TANGLISH = {
+  website_type: "Enna maadhiri website venum? Edhukku use pannuveenga?",
+  booking: "Enquiry form, WhatsApp order, illa online payment, edhu venum?",
+  pages: "Website-la enna enna pages venum?",
+  deadline: "Endha date-kulla website venum?",
+  budget: "Unga final budget evlo (rupees-la)?",
+  content_provider: "Text and photos yaar tharuvaanga?",
+  design_style: "Ungalukku pidicha design maadhiri oru website anuppa mudiyuma?",
+};
+
 export default function App() {
   const [message, setMessage] = useState(() => loadDraft().message ?? "");
   const [rate, setRate] = useState(() => loadDraft().rate ?? 500);
@@ -206,6 +217,41 @@ Regards`;
     : open.length
       ? { tone: "care", label: "Start with care", why: `Still open: ${open.map((i) => name(i.field)).join(", ")}.` }
       : { tone: "go", label: "Ready to start", why: "All points are confirmed." };
+
+  const [lang, setLang] = useState("English");
+  const [wa, setWa] = useState({});
+  const [translating, setTranslating] = useState(false);
+  const [waError, setWaError] = useState("");
+  const waKey = `${lang}|${open.map((i) => `${question(i)}${i.value}`).join("|")}`;
+
+  async function prepareWhatsApp() {
+    setWaError(""); setWa({});
+    const key = waKey;
+    let hello = "Hello, before I start, please confirm:";
+    let list = open.map(question);
+    if (lang === "Tanglish") {
+      hello = "Vanakkam, work start panradhukku munnadi idha confirm pannunga:";
+      list = open.map((i) => i.status === "Conflicting" ? `${name(i.field)}: ${i.value}. Edhu correct?` : TANGLISH[i.field] || question(i));
+    } else if (lang !== "English") {
+      setTranslating(true);
+      try {
+        const r = await fetch("/api/translate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ language: lang, texts: [hello, ...list] }),
+        });
+        if (!r.ok) throw new Error();
+        [hello, ...list] = (await r.json()).texts;
+      } catch {
+        setWaError("Could not translate. Try again, or choose English.");
+        setTranslating(false);
+        return;
+      }
+      setTranslating(false);
+    }
+    const text = `${hello}\n${list.map((q, n) => `${n + 1}. ${q}`).join("\n")}`;
+    setWa({ key, url: `https://wa.me/?text=${encodeURIComponent(text)}` });
+  }
 
   function briefText() {
     const list = (st) => brief.items.filter((i) => st.includes(i.status))
@@ -391,7 +437,14 @@ ${open.map((i, n) => `${n + 1}. ${question(i)}`).join("\n")}`;
                 <button onClick={copyLink}>Copy client link</button>
                 <button onClick={deleteBrief}>Delete brief</button>
                 <button onClick={copyProposal}>Copy proposal draft</button>
-                <button disabled={!open.length} onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(`Hello, before I start, please confirm:\n${open.map((i, n) => `${n + 1}. ${question(i)}`).join("\n")}`)}`, "_blank", "noopener")}>Send on WhatsApp</button>
+                <div className="row">
+                  <select aria-label="Question language" value={lang} onChange={(e) => setLang(e.target.value)}>
+                    {LANGUAGES.map((l) => <option key={l}>{l}</option>)}
+                  </select>
+                  <button disabled={!open.length || translating} onClick={prepareWhatsApp}>{translating ? "Translating…" : "Prepare WhatsApp"}</button>
+                </div>
+                {wa.key === waKey && <p><a href={wa.url} target="_blank" rel="noopener noreferrer" style={{ color: "#8fe3be", fontWeight: 600 }}>Open WhatsApp</a></p>}
+                {waError && <p>{waError}</p>}
                 {proposed && <span>{proposed}</span>}
               <div className="reply">
                 {sent && <input readOnly value={sent.link} onFocus={(e) => e.target.select()} />}
