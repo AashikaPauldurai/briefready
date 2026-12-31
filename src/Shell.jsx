@@ -10,6 +10,11 @@ export default function Shell() {
   const [otp, setOtp] = useState("");
   const [role, setRole] = useState("");
   const validContact = /^\S+@\S+\.\S+$/.test(contact.trim()) || /^\d{10}$/.test(contact.trim());
+  const tilt = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - 0.5) * 28}deg`);
+    e.currentTarget.style.setProperty("--rx", `${(0.5 - (e.clientY - r.top) / r.height) * 20}deg`);
+  };
   const openTool = () => { setOpened(true); setScreen("app"); };
 
   return (
@@ -31,13 +36,17 @@ export default function Shell() {
               <p>Paste the message. See what is confirmed, unclear or missing, and what to ask first.</p>
               <button className="primary" onClick={() => setScreen("login")}>Get started</button>
             </div>
-            <div className="example">
-              <p>Example message</p>
-              <blockquote>“Enakku oru <mark className="confirmed">shop website</mark> venum, <mark>seekiram</mark> venum.”</blockquote>
-              <p><b>Confirmed:</b> a shop website.</p>
-              <p><b>Unclear:</b> “seekiram” has no date.</p>
-              <p><b>Missing:</b> pages, budget, who gives the photos and text.</p>
-              <p><b>Ask:</b> Which date do you need it by?</p>
+            <div className="scene" onPointerMove={tilt} onPointerLeave={(e) => e.currentTarget.removeAttribute("style")}>
+              <div className="stack">
+                <div className="layer msg">
+                  <small>Example message</small>
+                  <blockquote>“Enakku oru <mark className="confirmed">shop website</mark> venum, <mark>seekiram</mark> venum.”</blockquote>
+                </div>
+                <div className="layer tag ok"><b>Confirmed</b>Shop website</div>
+                <div className="layer tag unclear"><b>Unclear</b>“seekiram” has no date</div>
+                <div className="layer tag missing"><b>Missing</b>Pages, budget, photos and text</div>
+                <div className="layer ask"><b>Ask first</b>Which date do you need it by?</div>
+              </div>
             </div>
           </div>
           <ol className="steps">
