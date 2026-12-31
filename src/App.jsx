@@ -80,6 +80,25 @@ export default function App() {
     setError(""); setMessage(await file.text());
   }
 
+  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const [voiceLang, setVoiceLang] = useState("en-IN");
+  const [mic, setMic] = useState(null);
+  function talk() {
+    if (mic) { mic.stop(); return; }
+    const rec = new Speech();
+    rec.lang = voiceLang;
+    rec.continuous = true;
+    rec.onresult = (e) => {
+      const said = Array.from(e.results).slice(e.resultIndex).filter((r) => r.isFinal).map((r) => r[0].transcript.trim()).join(" ");
+      if (said) setMessage((m) => `${m} ${said}`.trim().slice(0, 4000));
+    };
+    rec.onerror = () => setError("Voice input did not work. Allow the microphone, or type the message.");
+    rec.onend = () => setMic(null);
+    setError("");
+    rec.start();
+    setMic(rec);
+  }
+
   const [proposed, setProposed] = useState("");
   async function copyProposal() {
     const value = (f) => brief.items.find((i) => i.field === f && i.status === "Confirmed")?.value || "to be agreed";
@@ -348,12 +367,20 @@ ${open.map((i, n) => `${n + 1}. ${question(i)}`).join("\n")}`;
               <option value="" disabled>Templates</option>
               {Object.keys(TEMPLATES).map((t) => <option key={t}>{t}</option>)}
             </select>
+            {Speech && <>
+              <select aria-label="Voice language" value={voiceLang} onChange={(e) => setVoiceLang(e.target.value)} disabled={!!mic}>
+                <option value="en-IN">English voice</option>
+                <option value="ta-IN">Tamil voice</option>
+                <option value="hi-IN">Hindi voice</option>
+              </select>
+              <button onClick={talk} aria-pressed={!!mic}>{mic ? "Stop listening" : "🎤 Speak"}</button>
+            </>}
             <label className="upload">Upload .txt<input type="file" accept=".txt,.md" onChange={readFile} /></label>
             <button onClick={showExample} disabled={loading}>Saved example</button>
             <button className="primary" onClick={analyse} disabled={loading || message.trim().length < 5}>{loading ? "Reading the message…" : "Analyse message"}</button>
           </div>
         </div>
-        <p className="hint">Your message is sent to an AI service (Google Gemini). Phone numbers and email IDs are masked first. Your brief is saved in this browser until you delete it. Remove other private details, and paste only messages you are allowed to share.</p>
+        <p className="hint">Your message is sent to an AI service (Google Gemini). Phone numbers and email IDs are masked first. Your brief is saved in this browser until you delete it. Voice input uses your browser’s speech service, which may send audio to its provider. Remove other private details, and paste only messages you are allowed to share.</p>
         {error && <p className="error" role="alert">{error}</p>}
 
         {brief && (

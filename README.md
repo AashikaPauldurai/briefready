@@ -21,6 +21,8 @@ A vague website request goes in. A brief comes out that shows what is confirmed,
 - Follow-up check for changed budget or deadline
 - Start check stamp: Don't start yet (budget or deadline open), Start with care, or Ready to start
 - Message templates, .txt upload, proposal draft to copy
+- Voice input in English, Tamil or Hindi (browser speech service, where the browser supports it)
+- WhatsApp questions in English, Tanglish or 7 other Indian languages (AI translation for the 7)
 - Send the open questions on WhatsApp (opens WhatsApp with the text filled in)
 - Brief saved in the browser, delete brief
 - Version approval, client link with reply code, Save as PDF through the browser
@@ -54,6 +56,8 @@ React (Vite), FastAPI, Pydantic, Google Gemini API with backup models, Vercel.
 - The demo sign-in does not protect any data or the API.
 - The client link is encoded, not encrypted. Anyone who has it can read or change its contents.
 - The saved brief stays in the browser, so others using the same computer can see it.
+- Voice input uses the browser speech service, which may send audio to its provider.
+- Voice input and AI translation are not fully tested.
 - No professional security test has been done.
 
 ## Run locally
