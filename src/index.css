@@ -235,3 +235,24 @@ button, input, textarea, select, .upload { border-radius:3px; }
 aside select, aside select option { color: #14211c; background: #fff; }
 
 @media print { html, body, #root, .stage { min-height: 0 !important; height: auto !important; } .printonly { margin: 0; } }
+
+/* 3D depth for the tool page */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .tool main { overflow-x: clip; }
+  .tool main .proof { animation: unfold .9s cubic-bezier(.2,.8,.2,1) backwards; transform: perspective(1200px) rotateX(calc(var(--my, 0deg) * .6)) rotateY(calc(var(--mx, 0deg) * .6)); transition: transform .2s ease-out; }
+  .tool main .item { animation: flipin .7s cubic-bezier(.2,.8,.2,1) backwards; }
+  .tool main .item:nth-child(3) { animation-delay: .12s; }
+  .tool main .item:nth-child(4) { animation-delay: .24s; }
+  .tool main .item:nth-child(5) { animation-delay: .36s; }
+  .tool main .item:nth-child(n+6) { animation-delay: .48s; }
+  .tool main .item:hover { transform: perspective(900px) rotateX(6deg) translateY(-8px) scale(1.02); box-shadow: 0 10px 0 #cfc9b8, 0 30px 40px rgba(19,38,31,.22); }
+  .tool main aside li { animation: swing .8s ease-out backwards; transition: transform .25s ease; }
+  .tool main aside li:nth-child(2) { animation-delay: .15s; }
+  .tool main aside li:nth-child(n+3) { animation-delay: .3s; }
+  .tool main aside li:hover { transform: perspective(700px) rotateY(-5deg) scale(1.02); }
+  .tool main .verdict strong { animation: slam .6s cubic-bezier(.3,1.4,.5,1) backwards; }
+}
+@keyframes unfold { from { opacity: 0; transform: perspective(1200px) rotateX(-70deg) translateY(60px); } }
+@keyframes flipin { from { opacity: 0; transform: perspective(900px) rotateX(-90deg) translateY(30px); } }
+@keyframes swing { from { opacity: 0; transform: perspective(700px) rotateY(60deg) translateX(40px); } }
+@keyframes slam { from { opacity: 0; transform: perspective(600px) translateZ(420px) rotate(-18deg); } }
