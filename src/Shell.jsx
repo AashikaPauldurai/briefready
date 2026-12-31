@@ -23,12 +23,13 @@ export default function Shell() {
       )}
       {screen === "home" && (
         <div className="home">
+          <div className="floor" aria-hidden="true" />
           <div className="split">
             <div>
               <strong>BriefReady</strong>
               <h1>Check a client’s request before you start building.</h1>
               <p>Paste the message. See what is confirmed, unclear or missing, and what to ask first.</p>
-              <button className="primary" onClick={() => setScreen("login")}>Check a client message</button>
+              <button className="primary" onClick={() => setScreen("login")}>Get started</button>
             </div>
             <div className="example">
               <p>Example message</p>

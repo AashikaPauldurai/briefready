@@ -123,31 +123,3 @@ body { background: var(--bg); }
 @media print { .floor { display: none; } }
 .floor { display: none; } .stage { background: transparent; } body::before { content: ""; position: fixed; z-index: -1; left: -50%; right: -50%; bottom: 0; height: 60vh; pointer-events: none; transform-origin: bottom; transform: perspective(420px) rotateX(58deg); background-image: linear-gradient(rgba(15,107,82,0.22) 2px, transparent 2px), linear-gradient(90deg, rgba(15,107,82,0.22) 2px, transparent 2px); background-size: 70px 70px; -webkit-mask-image: linear-gradient(transparent, #000 70%); mask-image: linear-gradient(transparent, #000 70%); animation: floor 3s linear infinite; } @media (prefers-reduced-motion: reduce) { body::before { animation: none; } } @media print { body::before { display: none; } }
 .tool main.wrap { max-width: 1200px; } .columns { grid-template-columns: minmax(0,3fr) minmax(0,2fr); } .item { grid-template-columns: 130px minmax(0,1fr) 150px; padding: 16px; margin-bottom: 12px; box-shadow: 0 4px 0 #dbe8e1; } .tool main aside { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; border-radius: 14px; } aside ol { padding-left: 0; list-style-position: inside; } aside li { background: rgba(255,255,255,0.07); border-radius: 10px; padding: 12px; } @media (max-width: 760px) { .columns { grid-template-columns: 1fr; } .item { grid-template-columns: 1fr auto; } .tool main aside { position: static; max-height: none; } }
-
-/* Final style: off-white, dark text, one deep blue, one font, one radius */
-:root { --blue:#173f8a; --ink:#1c2230; --bg:#faf9f6; --line:#e1ded6; --radius:10px; }
-body { background:var(--bg); font-family:"Instrument Sans", system-ui, sans-serif; }
-body::before { display:none; }
-h1, h2, h3, header strong, blockquote, .risk b { font-family:"Instrument Sans", system-ui, sans-serif; }
-h1, h2, h3 { font-weight:700; }
-.home { padding-top:96px; }
-.split { gap:80px; }
-.steps { margin-top:112px; }
-a { color:var(--blue); }
-.example, .steps li, .stage .cards > div, .tool .composer, .tool .proof, .tool .item, .tool main aside, aside li, .stage .box, button, input, textarea, select { border-radius:var(--radius); }
-.example, .steps li, .stage .cards > div, .tool .composer, .tool .proof, .tool .item, .stage .box { border:1px solid var(--line); box-shadow:0 6px 20px rgba(28,34,48,0.07); }
-.tool .item { border-left:5px solid var(--amber); }
-.tool .item.confirmed { border-left-color:var(--green); }
-.tool .item.missing { border-left-color:var(--red); }
-.tool main aside { background:#fff; color:var(--ink); border:1px solid var(--line); box-shadow:0 6px 20px rgba(28,34,48,0.07); }
-aside li { background:var(--bg); }
-aside small { color:#5a6680; }
-.tool .hint, .tool .count, .tool .chances { color:#5a6680; }
-.tool h1 { color:var(--ink) !important; }
-.tool .error { color:var(--red); }
-.home .primary, .home .primary:hover { box-shadow:none; transform:none; }
-.tool .item:hover, .tool main button:not(:disabled):hover { transform:none; }
-.example { animation:none; transform:none; transition:transform .3s ease; }
-.example blockquote { transform:none; }
-.example:hover { transform:perspective(900px) rotateX(4deg) rotateY(-6deg); }
-@media (prefers-reduced-motion: reduce) { .example, .example:hover { transition:none; transform:none; } }
