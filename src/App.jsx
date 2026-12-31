@@ -391,6 +391,7 @@ ${open.map((i, n) => `${n + 1}. ${question(i)}`).join("\n")}`;
                 <button onClick={copyLink}>Copy client link</button>
                 <button onClick={deleteBrief}>Delete brief</button>
                 <button onClick={copyProposal}>Copy proposal draft</button>
+                <button disabled={!open.length} onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(`Hello, before I start, please confirm:\n${open.map((i, n) => `${n + 1}. ${question(i)}`).join("\n")}`)}`, "_blank", "noopener")}>Send on WhatsApp</button>
                 {proposed && <span>{proposed}</span>}
               <div className="reply">
                 {sent && <input readOnly value={sent.link} onFocus={(e) => e.target.select()} />}
