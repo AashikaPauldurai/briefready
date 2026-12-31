@@ -19,6 +19,9 @@ A vague website request goes in. A brief comes out that shows what is confirmed,
 - Question ranking by cost, with editable hourly rate, chance and rework hours
 - Editing, deliverables checklist, out-of-scope list, change history, copy brief
 - Follow-up check for changed budget or deadline
+- Start check stamp: Don't start yet (budget or deadline open), Start with care, or Ready to start
+- Message templates, .txt upload, proposal draft to copy
+- Send the open questions on WhatsApp (opens WhatsApp with the text filled in)
 - Brief saved in the browser, delete brief
 - Version approval, client link with reply code, Save as PDF through the browser
 
@@ -39,9 +42,19 @@ React (Vite), FastAPI, Pydantic, Google Gemini API with backup models, Vercel.
 
 ## Testing and limits
 - Tested by hand on the live app with a few sample messages. AI results can differ between runs.
-- The client reply step and Save as PDF are not fully tested.
+- A Tanglish (Tamil-English) sample was read correctly in one live test. This is not a measure of accuracy.
+- Save as PDF, templates, .txt upload, proposal draft and opening WhatsApp are not fully tested.
 - Freelancer interviews and the 30 to 50 sample evaluation have not been done.
 - No load testing. Usage is limited by the Gemini API quota.
+
+## Security notes
+- The Gemini API key is read from a server environment variable and is not sent to the browser.
+- Email addresses and Indian mobile numbers are masked before text goes to the AI. Names, addresses and other details are not.
+- The API has no rate limit, so anyone can use up the AI quota.
+- The demo sign-in does not protect any data or the API.
+- The client link is encoded, not encrypted. Anyone who has it can read or change its contents.
+- The saved brief stays in the browser, so others using the same computer can see it.
+- No professional security test has been done.
 
 ## Run locally
 `npm install` and `npm run dev` start the frontend. The API is in `api/index.py` and needs `GEMINI_API_KEY`.
