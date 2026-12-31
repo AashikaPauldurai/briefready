@@ -106,16 +106,18 @@ body { background: var(--bg); }
   box-shadow: 14px 18px 0 #cfe3d8, 0 40px 60px rgba(19,38,31,0.18); animation: hover-card 6s ease-in-out infinite; }
 .example:hover { animation-play-state: paused; }
 .example blockquote { transform: translateZ(40px); }
-.floaters span { position: absolute; padding: 8px 14px; background: #fff; border: 2px solid var(--ink); border-radius: 6px; font-weight: 600;
-  box-shadow: 6px 8px 0 rgba(19,38,31,0.12); animation: drift 7s ease-in-out infinite; }
-.floaters span:nth-child(1) { top: 2%; left: 40%; }
-.floaters span:nth-child(2) { top: 9%; right: 1%; animation-delay: -1s; }
-.floaters span:nth-child(3) { top: 76%; left: 36%; animation-delay: -2s; }
-.floaters span:nth-child(4) { top: 82%; right: 6%; animation-delay: -3s; }
-.floaters span:nth-child(5) { bottom: -2%; left: 4%; animation-delay: -4s; }
-.floaters span:nth-child(6) { bottom: -4%; left: 62%; animation-delay: -5s; }
-@keyframes drift { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-22px) rotate(5deg); } }
 @keyframes hover-card { 0%,100% { translate: 0 0; } 50% { translate: 0 -14px; } }
-@media (max-width: 760px) { .floaters { display: none; } .example { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .floaters span, .example { animation: none; } .example, .example:hover { transform: none; } }
-@media print { .stage, body { background: #fff; } .floaters { display: none; } }
+@media (max-width: 760px) { .example { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .example { animation: none; } .example, .example:hover { transform: none; } }
+@media print { .stage, body { background: #fff; } }
+
+/* Neat moving 3D floor behind the front page */
+.floor { position: fixed; left: -50%; right: -50%; bottom: 0; height: 55vh; pointer-events: none; transform-origin: bottom; transform: perspective(420px) rotateX(58deg);
+  background-image: linear-gradient(rgba(15,107,82,0.22) 2px, transparent 2px), linear-gradient(90deg, rgba(15,107,82,0.22) 2px, transparent 2px);
+  background-size: 70px 70px; -webkit-mask-image: linear-gradient(transparent, #000 70%); mask-image: linear-gradient(transparent, #000 70%);
+  animation: floor 3s linear infinite; }
+@keyframes floor { to { background-position: 0 70px; } }
+.steps { position: relative; z-index: 1; border: 0; padding: 0; gap: 20px; list-style-position: inside; }
+.steps li { background: #fff; border: 1px solid #cfdad3; border-radius: 10px; padding: 18px; box-shadow: 0 8px 0 #dbe8e1; }
+@media (prefers-reduced-motion: reduce) { .floor { animation: none; } }
+@media print { .floor { display: none; } }

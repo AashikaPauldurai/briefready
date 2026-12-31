@@ -23,9 +23,7 @@ export default function Shell() {
       )}
       {screen === "home" && (
         <div className="home">
-          <div className="floaters" aria-hidden="true">
-            {["seekiram", "nice-ah", "booking?", "budget?", "how many pages?", "by when?"].map((w) => <span key={w}>{w}</span>)}
-          </div>
+          <div className="floor" aria-hidden="true" />
           <div className="split">
             <div>
               <strong>BriefReady</strong>
