@@ -92,3 +92,30 @@ aside .row input { color:var(--ink); }
 @media (max-width: 760px) { .split { grid-template-columns: 1fr; gap: 24px; } .steps { flex-direction: column; gap: 8px; } }
 @media print { body { background: #fff; } .shellbar { display: none !important; } }
 .example { transition: transform .3s ease; } .example:hover { transform: perspective(900px) rotateX(4deg) rotateY(-6deg); } @media (prefers-reduced-motion: reduce) { .example, .example:hover { transition: none; transform: none; } }
+
+/* Deep green, floating notes and a 3D example card */
+:root { --blue:#0f6b52; --ink:#13261f; --bg:#f6f7f2; }
+body { background: var(--bg); }
+.stage { background: var(--bg); color: var(--ink); min-height: 100vh; }
+.home { position: relative; }
+.split { position: relative; z-index: 1; perspective: 1200px; }
+.home h1 { color: var(--ink); }
+.home .primary { padding: 14px 28px; box-shadow: 0 6px 0 #073b2d; }
+.home .primary:hover { transform: translateY(3px); box-shadow: 0 3px 0 #073b2d; }
+.example { transform: rotateY(-10deg) rotateX(5deg); transform-style: preserve-3d; border: 2px solid var(--ink); border-radius: 12px;
+  box-shadow: 14px 18px 0 #cfe3d8, 0 40px 60px rgba(19,38,31,0.18); animation: hover-card 6s ease-in-out infinite; }
+.example:hover { animation-play-state: paused; }
+.example blockquote { transform: translateZ(40px); }
+.floaters span { position: absolute; padding: 8px 14px; background: #fff; border: 2px solid var(--ink); border-radius: 6px; font-weight: 600;
+  box-shadow: 6px 8px 0 rgba(19,38,31,0.12); animation: drift 7s ease-in-out infinite; }
+.floaters span:nth-child(1) { top: 2%; left: 40%; }
+.floaters span:nth-child(2) { top: 9%; right: 1%; animation-delay: -1s; }
+.floaters span:nth-child(3) { top: 76%; left: 36%; animation-delay: -2s; }
+.floaters span:nth-child(4) { top: 82%; right: 6%; animation-delay: -3s; }
+.floaters span:nth-child(5) { bottom: -2%; left: 4%; animation-delay: -4s; }
+.floaters span:nth-child(6) { bottom: -4%; left: 62%; animation-delay: -5s; }
+@keyframes drift { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-22px) rotate(5deg); } }
+@keyframes hover-card { 0%,100% { translate: 0 0; } 50% { translate: 0 -14px; } }
+@media (max-width: 760px) { .floaters { display: none; } .example { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .floaters span, .example { animation: none; } .example, .example:hover { transform: none; } }
+@media print { .stage, body { background: #fff; } .floaters { display: none; } }
